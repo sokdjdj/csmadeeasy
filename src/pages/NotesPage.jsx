@@ -116,7 +116,6 @@ export default function NotesPage() {
                         <div className="topic-body card">
                           <p className="topic-goal">{topic.goal}</p>
                           <NotesBlocks blocks={topic.blocks} />
-                          <VideoSuggestions topicId={topic.id} />
                           <div className="topic-done-row">
                             <button
                               className="btn btn-ghost"
@@ -132,6 +131,8 @@ export default function NotesPage() {
                   );
                 })}
               </nav>
+              {/* the week's curated videos — one section after the last topic */}
+              <VideoSuggestions weekId={ch.id} />
             </div>
           ))}
         </section>

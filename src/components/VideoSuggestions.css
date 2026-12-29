@@ -1,5 +1,8 @@
 .vid-sug { margin-top: var(--space-2); }
 
+/* the week-level section sits after the last topic row */
+.vid-sug.week-videos { margin-top: var(--space-3); }
+
 .vid-sug-head {
   display: flex;
   align-items: center;

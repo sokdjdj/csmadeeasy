@@ -1,23 +1,22 @@
 import React, { useState } from 'react';
-import { weekVideos, topicVideoPool } from '../data/videos.js';
+import { weekVideos } from '../data/videos.js';
 import './VideoSuggestions.css';
 
 /**
- * Up to three curated YouTube suggestions below a notes topic — the week's
- * pool, so every topic in a chapter shows the same consistent set.
+ * The week's curated YouTube videos — rendered ONCE per chapter, after the
+ * last topic in the week's list (e.g. after "8 Random Numbers" for week 2).
  * Quiet by default (a single collapsed row) — expands on demand, per
  * progressive disclosure: the notes stay the primary content.
  * Entries with a confirmed videoId show the real YouTube thumbnail;
  * others show a consistent channel-styled tile.
  */
-export default function VideoSuggestions({ topicId }) {
+export default function VideoSuggestions({ weekId }) {
   const [open, setOpen] = useState(false);
-  const poolKey = topicVideoPool[topicId];
-  const videos = poolKey ? weekVideos[poolKey] : null;
+  const videos = weekVideos[weekId];
   if (!videos || videos.length === 0) return null;
 
   return (
-    <div className="vid-sug">
+    <div className="vid-sug week-videos">
       <button
         className="vid-sug-head"
         aria-expanded={open}
@@ -25,7 +24,7 @@ export default function VideoSuggestions({ topicId }) {
       >
         <span className="vid-sug-title">
           <span className="vid-sug-icon" aria-hidden="true">▶</span>
-          Watch this week explained — {videos.length} curated video{videos.length > 1 ? 's' : ''}
+          Curated videos for this week — {videos.length} picks
         </span>
         <span className="topic-chevron">{open ? '−' : '+'}</span>
       </button>
@@ -64,6 +63,7 @@ export default function VideoSuggestions({ topicId }) {
           <p className="vid-sug-note">
             Picked for teaching quality and engagement — Alex Lee for calm
             course-paced explanations, Bro Code for high-energy topic drills.
+            One set per week, covering the whole chapter.
           </p>
         </div>
       )}
