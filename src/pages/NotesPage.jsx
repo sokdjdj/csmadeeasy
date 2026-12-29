@@ -3,6 +3,7 @@ import { notesData } from '../data/notes.js';
 import { mcqBank } from '../data/mcq.js';
 import NotesBlocks from '../components/NotesBlocks.jsx';
 import Quiz from '../components/Quiz.jsx';
+import VideoSuggestions from '../components/VideoSuggestions.jsx';
 import { isTopicDone, markTopicDone } from '../lib/progress.js';
 import './NotesPage.css';
 
@@ -115,6 +116,7 @@ export default function NotesPage() {
                         <div className="topic-body card">
                           <p className="topic-goal">{topic.goal}</p>
                           <NotesBlocks blocks={topic.blocks} />
+                          <VideoSuggestions topicId={topic.id} />
                           <div className="topic-done-row">
                             <button
                               className="btn btn-ghost"

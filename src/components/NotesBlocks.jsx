@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import CodeBlock from './CodeBlock.jsx';
 import Quiz from './Quiz.jsx';
 import './NotesBlocks.css';
@@ -52,10 +52,39 @@ function renderBlock(b, i) {
         </div>
       );
     case 'quiz':
-      return <Quiz key={i} questions={b.questions} quizId={b.quizId} title={b.title || 'Pop Quiz'} />;
+      return <OptionalQuiz key={i} questions={b.questions} quizId={b.quizId} title={b.title || 'Pop Quiz'} />;
     default:
       return null;
   }
+}
+
+/**
+ * The pop quiz, collapsed behind one row — the notes read clean until the
+ * student chooses to test themselves (same disclosure pattern as the video
+ * suggestions).
+ */
+function OptionalQuiz({ questions, quizId, title }) {
+  const [open, setOpen] = useState(false);
+  if (questions.length === 0) return null;
+
+  return (
+    <div className="opt-quiz">
+      <button
+        className="opt-quiz-head"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <span className="opt-quiz-title">
+          <span className="opt-quiz-icon" aria-hidden="true">✓</span>
+          {open ? title : `${title} — ${questions.length} questions`}
+        </span>
+        <span className="topic-chevron">{open ? '−' : '+'}</span>
+      </button>
+      {open && (
+        <Quiz questions={questions} quizId={quizId} title={title} />
+      )}
+    </div>
+  );
 }
 
 /** Minimal inline formatting: **bold** and `code`. */
