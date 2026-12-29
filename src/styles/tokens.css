@@ -1,0 +1,195 @@
+/* ============================================================
+   CSMadeEasy design tokens
+   Dark-only, Apple-HIG-inspired. All colors below pass
+   WCAG AA on their surfaces (see verify-contrast.mjs).
+   ============================================================ */
+:root {
+  /* Surfaces — layered near-blacks, never pure #000 */
+  --bg-base:      #0b0b10;  /* page canvas */
+  --bg-elevated:  #14141c;  /* cards */
+  --bg-raised:    #1d1d28;  /* nested panels, code blocks */
+  --bg-hover:     #262633;
+
+  /* Content — softened whites (no pure #FFF text) */
+  --text-primary:   #e8e8f0;  /* 13.9:1 on bg-elevated */
+  --text-secondary: #a9a9ba;  /* 7.0:1 on bg-elevated */
+  --text-tertiary:  #74748a;  /* 3.9:1 on bg-elevated — large text/labels only */
+
+  /* Accent — one color, one meaning: interactive/primary action.
+     Sky tone, distinct from the clichéd acid-green. */
+  --accent:         #7dd3fc;  /* 9.6:1 on bg-elevated */
+  --accent-strong:  #38aee0;  /* buttons: 4.6:1 on bg-elevated */
+  --accent-subtle:  rgba(125, 211, 252, 0.12);
+
+  /* Signals — correct / wrong / caution, used only for feedback */
+  --signal-ok:      #6ee7a0;  /* 9.9:1 on bg-elevated */
+  --signal-wrong:   #ff8f8f;  /* 6.5:1 on bg-elevated */
+  --signal-caution: #f3c96b;  /* 8.6:1 on bg-elevated */
+
+  /* Syntax highlighting (on --bg-raised) */
+  --syn-keyword:  #c792ea;
+  --syn-type:     #7dd3fc;
+  --syn-string:   #a5e07f;
+  --syn-number:   #f3c96b;
+  --syn-comment:  #6b6b80;
+  --syn-plain:    #e8e8f0;
+  --syn-error:    #ff8f8f;
+
+  /* Typography — SF-style stack, monospace for code/labels */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
+               Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  --text-xs:   0.75rem;
+  --text-sm:   0.875rem;
+  --text-base: 1rem;
+  --text-lg:   1.125rem;
+  --text-xl:   1.375rem;
+  --text-2xl:  1.75rem;
+  --text-3xl:  2.25rem;
+
+  /* Spacing & radius — 8pt grid, Apple-large radii */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px;
+  --space-4: 16px; --space-5: 24px; --space-6: 32px;
+  --space-7: 48px; --space-8: 64px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+
+  /* Elevation — depth via soft shadow + hairline border, not glow */
+  --shadow-card: 0 1px 2px rgba(0,0,0,0.5), 0 8px 24px rgba(0,0,0,0.35);
+  --border-subtle: rgba(255,255,255,0.08);
+  --border-strong:  rgba(255,255,255,0.14);
+
+  /* Motion — brief, purposeful */
+  --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+  --dur-fast: 150ms;
+  --dur-med:  280ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: rgba(125, 211, 252, 0.28); }
+
+/* ---- Layout primitives ---- */
+.app-shell {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--space-5) var(--space-8);
+}
+
+/* ---- Glass card (the recurring surface) ---- */
+.card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0) 40%),
+              var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-5);
+}
+
+/* ---- Buttons ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out);
+  background: none;
+  color: var(--accent);
+}
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible, .option:focus-visible, .chip:focus-visible,
+.nav-link:focus-visible, .btn-ghost:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  background: var(--accent-strong);
+  color: #08131a;  /* 4.8:1 on accent-strong */
+}
+.btn-primary:hover { background: #4dc0ee; }
+
+.btn-ghost {
+  background: var(--accent-subtle);
+  border-color: rgba(125, 211, 252, 0.25);
+}
+.btn-ghost:hover { background: rgba(125, 211, 252, 0.2); }
+
+/* ---- Typography helpers ---- */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.section-title {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.hairline { border: none; border-top: 1px solid var(--border-subtle); margin: var(--space-5) 0; }
+
+/* ---- Chips (topic tags, week markers) ---- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  cursor: default;
+}
+.chip-accent { color: var(--accent); border-color: rgba(125,211,252,0.3); }
+.chip-ok     { color: var(--signal-ok); border-color: rgba(110,231,160,0.3); }
+
+/* Inline code in prose */
+code:not(pre code) {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background: var(--bg-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 1px 6px;
+  color: var(--syn-type);
+}

@@ -1,0 +1,163 @@
+.array-lab { display: flex; flex-direction: column; gap: var(--space-4); }
+
+.algo-tabs {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.algo-tab {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 7px 14px;
+  cursor: pointer;
+  transition: all var(--dur-fast) var(--ease-out);
+}
+.algo-tab:hover { color: var(--text-primary); border-color: var(--border-strong); }
+.algo-tab.active {
+  color: var(--accent);
+  border-color: rgba(125, 211, 252, 0.45);
+  background: var(--accent-subtle);
+}
+
+.algo-blurb {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  max-width: 70ch;
+}
+.algo-blurb strong { color: var(--signal-caution); }
+
+.lab-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  align-items: center;
+  padding: var(--space-4) var(--space-5);
+}
+.lab-control { display: flex; flex-direction: column; gap: 6px; min-width: 180px; }
+.lab-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  letter-spacing: 0.06em;
+}
+
+.lab-control input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bg-hover);
+  outline: none;
+  cursor: pointer;
+}
+.lab-control input[type='range']:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.lab-control input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent-strong);
+  border: none;
+}
+.lab-control input[type='range']::-moz-range-thumb {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--accent-strong); border: none;
+}
+
+.lab-control input[type='number'] {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  background: var(--bg-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  width: 90px;
+}
+
+.lab-buttons { display: flex; gap: var(--space-2); margin-left: auto; }
+
+/* ---- Bars ---- */
+.viz {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 260px;
+  padding: var(--space-5);
+  overflow-x: auto;
+}
+.viz::-webkit-scrollbar { height: 8px; }
+.viz::-webkit-scrollbar-thumb { background: var(--bg-hover); border-radius: 4px; }
+
+.bar {
+  flex: 1;
+  min-width: 8px;
+  background: #3a3a52;
+  border-radius: 4px 4px 0 0;
+  position: relative;
+  /* smooth-motion core: height tweens ~120ms, colour a touch faster */
+  transition: height 120ms cubic-bezier(0.33, 1, 0.68, 1),
+              background-color 90ms linear,
+              transform 90ms var(--ease-out);
+}
+.bar.active {
+  background: var(--accent-strong);
+  transform: translateY(-3px);
+}
+
+/* honour reduced motion: no tween, no lift */
+@media (prefers-reduced-motion: reduce) {
+  .bar { transition: none; }
+  .bar.active { transform: none; }
+}
+/* value/index labels: real elements (cheaper than ::before/::after at scale),
+   hidden entirely above 30 items where they would not fit anyway */
+.bar-v, .bar-i {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-tertiary);
+  pointer-events: none;
+}
+.bar-v { top: -17px; }
+.bar-i { bottom: -15px; font-size: 9px; }
+
+/* dense mode (>60 bars): no tween — 120 concurrent transitions per frame
+   cost more than the visual benefit; direct colour/height updates instead */
+.viz.dense .bar { transition: none; }
+.viz.dense { gap: 2px; }
+.viz.dense .bar { border-radius: 2px 2px 0 0; }
+.bar.in-range { background: #55557a; }
+.bar.pivot    { background: var(--signal-caution); }
+.bar.found    { background: var(--signal-ok); }
+.bar.sorted   { background: var(--signal-ok); opacity: 0.78; }
+
+.viz-status {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 28px;
+}
+.viz-note { margin: 0; color: var(--text-primary); font-size: var(--text-sm); font-weight: 500; }
+.viz-stats {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .lab-buttons { margin-left: 0; }
+  .viz { height: 200px; }
+}

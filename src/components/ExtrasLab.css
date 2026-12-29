@@ -1,0 +1,95 @@
+.extras-lab { display: flex; flex-direction: column; gap: var(--space-4); }
+
+.extras-viz { padding: var(--space-5); min-height: 200px; display: flex; align-items: center; justify-content: center; }
+
+/* ---- hash table ---- */
+.hash-rows { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 720px; }
+.hash-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.hash-row.active { background: var(--accent-subtle); border-color: rgba(125, 211, 252, 0.35); }
+.hash-bucket {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--text-secondary);
+  width: 30px;
+  flex: none;
+  text-align: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 3px 0;
+}
+.hash-row.active .hash-bucket { color: var(--accent); border-color: rgba(125, 211, 252, 0.45); }
+.hash-arrow { color: var(--text-tertiary); flex: none; }
+.hash-empty { color: var(--text-tertiary); font-family: var(--font-mono); font-size: var(--text-sm); }
+
+.hash-cell {
+  position: relative;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  background: var(--bg-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 5px 10px;
+  flex: none;
+  animation: cell-drop 240ms var(--ease-out);
+}
+.hash-cell.key { border-color: rgba(125, 211, 252, 0.55); background: rgba(125, 211, 252, 0.14); }
+.hash-next { color: var(--text-tertiary); margin-left: 10px; }
+
+/* ---- LRU cache ---- */
+.lru-wrap { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.lru-ends { display: flex; justify-content: space-between; margin: 0; }
+.lru-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.lru-tag.mru { color: var(--accent); }
+.lru-tag.lruv { color: var(--signal-caution); }
+
+.lru-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.lru-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 74px;
+  min-height: 56px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  animation: cell-drop 240ms var(--ease-out);
+  transition: border-color 130ms linear, background-color 130ms linear;
+}
+.lru-cell.front { border-color: rgba(125, 211, 252, 0.5); }
+.lru-cell.hit { background: rgba(110, 231, 160, 0.14); border-color: rgba(110, 231, 160, 0.5); }
+.lru-key { font-family: var(--font-mono); font-weight: 700; font-size: var(--text-base); color: var(--text-primary); }
+.lru-value { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-secondary); }
+
+.lru-slots { display: inline-flex; gap: 8px; }
+.lru-slot {
+  width: 74px;
+  min-height: 56px;
+  border: 1px dashed var(--border-subtle);
+  border-radius: var(--radius-sm);
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hash-cell, .lru-cell { animation: none; }
+}

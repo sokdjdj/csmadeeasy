@@ -1,0 +1,98 @@
+.struct-lab { display: flex; flex-direction: column; gap: var(--space-4); }
+
+.struct-value-input {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  background: var(--bg-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  width: 90px;
+}
+
+.struct-viz {
+  min-height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+}
+.struct-empty { color: var(--text-tertiary); font-size: var(--text-sm); margin: 0; }
+
+.stack-column {
+  display: flex;
+  flex-direction: column-reverse;   /* bottom of the array = bottom of the stack */
+  align-items: center;
+  gap: 4px;
+}
+.struct-base {
+  width: 220px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border-strong);
+  margin-top: 2px;
+}
+
+.queue-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.queue-end {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+.queue-gap { color: var(--text-tertiary); }
+
+.struct-cell {
+  position: relative;
+  width: 72px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--bg-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  animation: cell-drop 280ms var(--ease-out);
+  transition: border-color 130ms linear, background-color 130ms linear;
+}
+@keyframes cell-drop {
+  from { transform: translateY(-14px); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}
+
+/* the queue cell about to leave from the front */
+.struct-cell.leaving {
+  border-color: rgba(243, 201, 107, 0.5);
+  background: rgba(243, 201, 107, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .struct-cell { animation: none; }
+}
+
+.struct-cell.top {
+  border-color: rgba(125, 211, 252, 0.5);
+  background: var(--accent-subtle);
+}
+
+.struct-tag {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  font-weight: 700;
+}

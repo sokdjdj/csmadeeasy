@@ -1,0 +1,77 @@
+.app { min-height: 100vh; display: flex; flex-direction: column; }
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(11, 11, 16, 0.72);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.app-header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--space-5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  min-height: 60px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  text-decoration: none;
+  padding: var(--space-3) 0;
+}
+.brand-mark {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--accent);
+  font-size: var(--text-lg);
+}
+.brand-name { font-weight: 700; color: var(--text-primary); letter-spacing: -0.01em; }
+.brand-course {
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+.app-nav { display: flex; gap: var(--space-1); flex-wrap: wrap; }
+.nav-link {
+  text-decoration: none;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 999px;
+  transition: color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+.nav-link:hover { color: var(--text-primary); background: var(--bg-raised); }
+.nav-link.active { color: var(--accent); background: var(--accent-subtle); }
+
+.app-shell { flex: 1; padding-top: var(--space-7); padding-bottom: var(--space-8); }
+
+.app-footer {
+  border-top: 1px solid var(--border-subtle);
+  padding: var(--space-5);
+  text-align: center;
+}
+.app-footer p {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+  max-width: 60ch;
+  margin-inline: auto;
+}
+
+@media (max-width: 760px) {
+  .brand-course { display: none; }
+  .app-header-inner { padding: var(--space-2) var(--space-4); }
+}
