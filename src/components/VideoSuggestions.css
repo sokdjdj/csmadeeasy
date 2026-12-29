@@ -1,6 +1,7 @@
 .vid-sug { margin-top: var(--space-2); }
 
-/* the week-level section sits after the last topic row */
+/* the week-level section matches the topic-row language: same background,
+   radius, border and hover as .topic-head in NotesPage */
 .vid-sug.week-videos { margin-top: var(--space-3); }
 
 .vid-sug-head {
@@ -10,30 +11,35 @@
   width: 100%;
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: 10px 16px;
+  border-radius: var(--radius-lg);
+  padding: var(--space-3) var(--space-4);
   cursor: pointer;
   font-family: var(--font-sans);
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   font-weight: 600;
-  color: var(--text-secondary);
-  transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  color: var(--text-primary);
+  text-align: left;
+  transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
-.vid-sug-head:hover { color: var(--text-primary); border-color: var(--border-strong); }
+.vid-sug-head:hover { background: var(--bg-raised); }
 .vid-sug-head:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
-.vid-sug-title { display: inline-flex; align-items: center; gap: 10px; }
+.vid-sug-title { display: inline-flex; align-items: center; gap: var(--space-3); }
+
+/* blue play glyph — the site accent, replacing YouTube red */
 .vid-sug-icon {
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
-  background: rgba(255, 90, 90, 0.14);
-  color: #ff7a7a;
+  border-radius: 50%;
+  background: var(--accent-subtle);
+  border: 1px solid rgba(125, 211, 252, 0.3);
+  color: var(--accent);
   font-size: 10px;
   padding-left: 1px;
+  flex: none;
 }
 
 .vid-sug-list { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-2); }
@@ -84,7 +90,7 @@
   color: var(--text-tertiary);
   background: linear-gradient(135deg, var(--bg-raised), var(--bg-hover));
 }
-.vid-thumb-fallback[data-channel='Bro Code'] { color: #ff7a7a; }
+.vid-thumb-fallback[data-channel='Bro Code'] { color: var(--accent-strong); }
 .vid-thumb-fallback[data-channel='Alex Lee'] { color: var(--accent); }
 
 .vid-thumb-time {
