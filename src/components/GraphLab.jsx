@@ -397,7 +397,7 @@ export default function GraphLab() {
       </div>
 
       <div className={`graph-viz card${dense ? ' dense' : ''}`} aria-hidden="true">
-        <svg ref={svgRef} viewBox="0 0 100 62" preserveAspectRatio="none" className="graph-svg" onClick={addNode}>
+        <svg ref={svgRef} viewBox="0 0 100 62" className="graph-svg" onClick={addNode}>
           {graph.edges.map((e, i) => {
             const a = graph.pos[e.from];
             const b = graph.pos[e.to];

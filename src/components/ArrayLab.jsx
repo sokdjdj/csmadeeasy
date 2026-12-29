@@ -352,7 +352,7 @@ export default function ArrayLab({ mode }) {
         <label className="lab-control">
           <span className="lab-label">Speed: {speed === 1 ? 'slow-mo' : speed}</span>
           <input
-            type="range" min={1} max={30} value={speed}
+            type="range" min={1} max={20} value={speed}
             onChange={(e) => setSpeed(Number(e.target.value))}
             aria-label="Playback speed"
           />

@@ -112,6 +112,8 @@ export default function TreesLab({ mode }) {
 
   const hl = new Set(frame?.highlight || []);
   const totalFrames = framesRef.current.length;
+  // the tree's coordinate system, sized to its actual extent (never clips)
+  const treeViewOf = useMemo(() => (layout ? treeView(layout) : null), [layout]);
 
   return (
     <div className="trees-lab">
@@ -162,10 +164,10 @@ export default function TreesLab({ mode }) {
 
       {isTree ? (
         <div className="tree-viz card" aria-hidden="true">
-          {layout && frame.tree ? (
-            <svg viewBox="0 0 100 60" className="tree-svg">
-              {drawEdges(frame.tree, layout)}
-              {drawNodes(frame.tree, layout, hl, frame.visited)}
+          {layout && frame.tree && treeViewOf ? (
+            <svg viewBox={treeViewOf.viewBox} className="tree-svg">
+              {drawEdges(frame.tree, layout, treeViewOf)}
+              {drawNodes(frame.tree, layout, hl, frame.visited, treeViewOf)}
             </svg>
           ) : (
             <p className="struct-empty">Press Play to build the tree, then watch the traversal.</p>
@@ -273,11 +275,9 @@ static int factorial(int n) {
   );
 }
 
-function drawEdges(node, pos) {
+function drawEdges(node, pos, view) {
   const out = [];
-  const W = 100, H = 60, MAXLEAVES = 7;
-  const sx = (x) => (x + 0.5) * (W / MAXLEAVES);
-  const sy = (y) => 6 + y * 13;
+  const { sx, sy } = view;
   function walk(n) {
     if (!n) return;
     const p = pos[n.id];
@@ -293,11 +293,9 @@ function drawEdges(node, pos) {
   return out;
 }
 
-function drawNodes(node, pos, hl, visited) {
+function drawNodes(node, pos, hl, visited, view) {
   const out = [];
-  const W = 100, H = 60, MAXLEAVES = 7;
-  const sx = (x) => (x + 0.5) * (W / MAXLEAVES);
-  const sy = (y) => 6 + y * 13;
+  const { sx, sy, r } = view;
   const visitedSet = new Set(visited || []);
   function walk(n) {
     if (!n) return;
@@ -305,7 +303,7 @@ function drawNodes(node, pos, hl, visited) {
     const cls = `tnode${hl.has(n.id) ? ' hl' : ''}${visitedSet.has(n.value) ? ' seen' : ''}`;
     out.push(
       <g key={n.id} className={cls}>
-        <circle cx={sx(p.x)} cy={sy(p.y)} r={4.4} />
+        <circle cx={sx(p.x)} cy={sy(p.y)} r={r} />
         <text x={sx(p.x)} y={sy(p.y) + 1.4} textAnchor="middle" className="tnode-label">{n.value}</text>
       </g>
     );
@@ -314,4 +312,34 @@ function drawNodes(node, pos, hl, visited) {
   }
   walk(node);
   return out;
+}
+
+/**
+ * Compute the tree's coordinate system from its ACTUAL extent:
+ * leaves = how many distinct leaf slots, depth = deepest level.
+ * The viewBox adapts (with padding), so no node can ever clip off-screen,
+ * whatever shape the random tree takes.
+ */
+function treeView(layout) {
+  let leaves = 0;
+  let depth = 0;
+  for (const p of Object.values(layout)) {
+    leaves = Math.max(leaves, p.x + 1);
+    depth = Math.max(depth, p.y + 1);
+  }
+  leaves = Math.max(leaves, 1);
+  depth = Math.max(depth, 1);
+
+  const PAD = 6;                       // breathing room around the tree
+  const COL = 14;                      // column width per leaf slot
+  const ROW = 13;                      // row height per depth level
+  const W = PAD * 2 + leaves * COL;
+  const H = PAD * 2 + depth * ROW + 2;
+
+  const sx = (x) => PAD + (x + 0.5) * COL;
+  const sy = (y) => PAD + y * ROW;
+  // node radius: fixed visual size relative to the column width
+  const r = Math.min(4.4, COL / 2.6);
+
+  return { sx, sy, r, viewBox: `0 0 ${W} ${H}`, W, H };
 }

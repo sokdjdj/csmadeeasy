@@ -3,17 +3,17 @@ import { weekVideos } from '../data/videos.js';
 import './VideoSuggestions.css';
 
 /**
- * The week's curated YouTube videos — rendered ONCE per chapter, after the
- * last topic in the week's list (e.g. after "8 Random Numbers" for week 2).
- * Quiet by default (a single collapsed row) — expands on demand, per
- * progressive disclosure: the notes stay the primary content.
- * Entries with a confirmed videoId show the real YouTube thumbnail;
- * others show a consistent channel-styled tile.
+ * The week's curated YouTube video — rendered ONCE per chapter, after the
+ * last topic in the week's list. One popular, much-liked video per week,
+ * direct link, real thumbnail. Collapsed by default (progressive
+ * disclosure): the notes stay the primary content.
  */
 export default function VideoSuggestions({ weekId }) {
   const [open, setOpen] = useState(false);
-  const videos = weekVideos[weekId];
-  if (!videos || videos.length === 0) return null;
+  const v = weekVideos[weekId];
+  if (!v) return null;
+
+  const thumb = v.videoId ? `https://i.ytimg.com/vi/${v.videoId}/mqdefault.jpg` : null;
 
   return (
     <div className="vid-sug week-videos">
@@ -24,47 +24,29 @@ export default function VideoSuggestions({ weekId }) {
       >
         <span className="vid-sug-title">
           <span className="vid-sug-icon" aria-hidden="true">▶</span>
-          Curated videos for this week — {videos.length} picks
+          Video of the week — {v.title}
         </span>
         <span className="topic-chevron">{open ? '−' : '+'}</span>
       </button>
       {open && (
         <div className="vid-sug-list">
-          {videos.map((v, i) => {
-            const thumb = v.videoId
-              ? `https://i.ytimg.com/vi/${v.videoId}/mqdefault.jpg`
-              : null;
-            return (
-              <a
-                key={i}
-                className="vid-card"
-                href={v.url}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span className="vid-thumb">
-                  {thumb ? (
-                    <img src={thumb} alt="" loading="lazy" width="160" height="90" />
-                  ) : (
-                    <span className="vid-thumb-fallback" data-channel={v.channel} aria-hidden="true">
-                      {v.channel === 'Bro Code' ? 'BC' : v.channel === 'Alex Lee' ? 'AL' : '▶'}
-                    </span>
-                  )}
-                  <span className="vid-thumb-time">{v.length}</span>
+          <a className="vid-card" href={v.url} target="_blank" rel="noopener noreferrer">
+            <span className="vid-thumb">
+              {thumb ? (
+                <img src={thumb} alt="" loading="lazy" width="160" height="90" />
+              ) : (
+                <span className="vid-thumb-fallback" data-channel={v.channel} aria-hidden="true">
+                  {v.channel === 'Bro Code' ? 'BC' : v.channel === 'Alex Lee' ? 'AL' : '▶'}
                 </span>
-                <span className="vid-card-body">
-                  <span className="vid-card-title">{v.title}</span>
-                  <span className="vid-card-channel">{v.channel}{v.views !== '—' ? ` · ${v.views} views` : ''}</span>
-                  <span className="vid-card-why">{v.why}</span>
-                </span>
-              </a>
-            );
-          })}
-          <p className="vid-sug-note">
-            Picked for teaching quality and engagement — Alex Lee for calm
-            course-paced explanations, Bro Code for high-energy topic drills.
-            One set per week, covering the whole chapter.
-          </p>
+              )}
+              <span className="vid-thumb-time">{v.length}</span>
+            </span>
+            <span className="vid-card-body">
+              <span className="vid-card-title">{v.title}</span>
+              <span className="vid-card-channel">{v.channel} · {v.views}</span>
+              <span className="vid-card-why">{v.why}</span>
+            </span>
+          </a>
         </div>
       )}
     </div>
