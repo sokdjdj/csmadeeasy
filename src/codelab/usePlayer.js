@@ -50,25 +50,32 @@ export function usePlayer({ framesRef, render, getSpeed }) {
       const sps = stepsPerSecond(getSpeedRef.current());
       accRef.current += (dt / 1000) * sps;
 
-        let stepped = false;
-        while (accRef.current >= 1) {
-          accRef.current -= 1;
-          const frames = framesRef.current;
-          const finished = stepIdxRef.current >= frames.length - 1;
-          if (finished) {
-            setPlaying(false);
-            break;
-          }
-          setStepIdx((prev) => Math.min(prev + 1, frames.length - 1));
-          stepped = true;
-          // at very high step rates, advance MULTIPLE frames per React update:
-          // batch the skipped ones so the state engine is not flooded
-          if (accRef.current >= 1) {
-            const skip = Math.min(Math.floor(accRef.current), 30);
-            accRef.current -= skip;
-            setStepIdx((prev) => Math.min(prev + skip, frames.length - 1));
-          }
+      // frames were cleared mid-play (map/config switch): the loop must
+      // die immediately, and NOT advance into an empty/short frame list
+      if (framesRef.current.length === 0) {
+        setPlaying(false);
+        return;
+      }
+
+      let stepped = false;
+      while (accRef.current >= 1) {
+        accRef.current -= 1;
+        const frames = framesRef.current;
+        const finished = stepIdxRef.current >= frames.length - 1;
+        if (finished) {
+          setPlaying(false);
+          break;
         }
+        setStepIdx((prev) => Math.min(prev + 1, frames.length - 1));
+        stepped = true;
+        // at very high step rates, advance MULTIPLE frames per React update:
+        // batch the skipped ones so the state engine is not flooded
+        if (accRef.current >= 1) {
+          const skip = Math.min(Math.floor(accRef.current), 30);
+          accRef.current -= skip;
+          setStepIdx((prev) => Math.min(prev + skip, frames.length - 1));
+        }
+      }
       renderRef.current({ t, frac: Math.min(accRef.current, 1), stepped });
     };
 

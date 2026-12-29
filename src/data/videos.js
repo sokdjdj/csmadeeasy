@@ -58,8 +58,8 @@ export const weekVideos = {
   },
   ch10: {
     title: 'Polymorphism In Java Tutorial #92',
-    channel: 'Alex Lee', length: '5:15', videoId: '8ub2ne0AWrE',
-    url: 'https://www.youtube.com/watch?v=8ub2ne0AWrE', views: '379K views',
+    channel: 'Alex Lee', length: '5:15', videoId: 'Ft88V_rDO4I',
+    url: 'https://www.youtube.com/watch?v=Ft88V_rDO4I', views: '379K views',
     why: 'His top performer of the last 30 uploads (5.4x channel average) — polymorphism in five minutes.',
   },
 };
