@@ -6,6 +6,12 @@ import './TutorialsPage.css';
 
 const LEVEL_NAMES = ['Nudge', 'Approach', 'Architecture', 'Skeleton'];
 
+/** Chapter number for a sheet id — sample answers must say the right one. */
+function chapterForSheet(sheetId) {
+  const m = sheetId.match(/(\d+)/);
+  return m ? Number(m[1]) : 2;
+}
+
 export default function TutorialsPage() {
   const [openSheet, setOpenSheet] = useState(tutorialsData[0].id);
   const [openQuestion, setOpenQuestion] = useState(null);
@@ -40,6 +46,7 @@ export default function TutorialsPage() {
                   <TutorialQuestion
                     key={q.id}
                     q={q}
+                    chapter={chapterForSheet(sheet.id)}
                     open={openQuestion === q.id}
                     onToggle={() => setOpenQuestion(openQuestion === q.id ? null : q.id)}
                   />
@@ -53,7 +60,7 @@ export default function TutorialsPage() {
   );
 }
 
-function TutorialQuestion({ q, open, onToggle }) {
+function TutorialQuestion({ q, chapter, open, onToggle }) {
   const [revealed, setRevealed] = useState(() => getHintLevel(q.id) || 0);
   const [answerShown, setAnswerShown] = useState(false);
 
@@ -103,7 +110,7 @@ function TutorialQuestion({ q, open, onToggle }) {
 
           {answerShown && (
             <div className="tq-answer">
-              <p className="eyebrow hint-eyebrow">Sample answer — uses only Chapter 2 techniques</p>
+              <p className="eyebrow hint-eyebrow">Sample answer — uses only Chapter {chapter} techniques</p>
               <CodeBlock code={q.answer.code} caption={`${q.id}.java`} />
               <div className="tq-explain">
                 <strong>Why it works:</strong> {q.answer.explanation}
