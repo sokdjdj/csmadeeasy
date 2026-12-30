@@ -133,3 +133,9 @@
   font-size: var(--text-sm);
   text-align: center;
 }
+
+/* exam-mode quiet selection (no reveal yet) */
+.option.chosen {
+  border-color: rgba(125, 211, 252, 0.45);
+  background: var(--accent-subtle);
+}

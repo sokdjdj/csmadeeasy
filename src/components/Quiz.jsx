@@ -4,15 +4,47 @@ import './Quiz.css';
 import { recordQuiz, recordMcq } from '../lib/progress.js';
 
 /**
- * Shared quiz engine used by both pop quizzes and the MCQ bank.
- * Set `trackId` to record each answered question (correct/missed) for the
- * Review Missed mode; pop quizzes omit it and only record the final score.
- * question = { ...same schema... , id?: string }
+ * Shared quiz engine used by pop quizzes, the MCQ bank and mock exams.
+ *
+ * Options are shuffled ONCE per session (per Quiz mount) so students can't
+ * memorise letter positions — with two exceptions:
+ *  - truefalse questions keep their True/False order (natural reading order)
+ *  - shuffled positions stay stable across re-renders via useMemo
+ * The correct-answer tracking is remapped through the shuffle so scoring,
+ * reveal highlighting and missed-question recording stay correct.
+ *
+ * Set `trackId` to record each answered question for Review Missed.
+ * Set `suppressFeedback` for exam mode: no per-question reveal — answers are
+ * collected silently and everything is shown after finishing.
  */
-export default function Quiz({ questions, quizId, title = 'Pop Quiz', trackId, onCleared, onComplete }) {
+export default function Quiz({ questions, quizId, title = 'Pop Quiz', trackId, onCleared, onComplete, suppressFeedback = false }) {
   const [answers, setAnswers] = useState({});     // qIndex -> chosen option index
   const [revealed, setRevealed] = useState({});   // qIndex -> true (answered)
   const [finished, setFinished] = useState(false);
+
+  // One stable shuffle per session: an array mapping display position ->
+  // original option index. true/false questions pass through unshuffled.
+  const shuffleMap = useMemo(
+    () => questions.map((q) => {
+      if (q.type === 'truefalse') return q.options.map((_, i) => i);
+      const idx = q.options.map((_, i) => i);
+      for (let i = idx.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [idx[i], idx[j]] = [idx[j], idx[i]];
+      }
+      return idx;
+    }),
+    // re-shuffle only when the question set itself changes identity
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [questions]
+  );
+
+  // display options = q.options[shuffleMap[qi][pos]]
+  // the displayed letter of the correct answer = shuffleMap[qi].indexOf(q.answer)
+  const correctDisplay = useMemo(
+    () => questions.map((q, qi) => shuffleMap[qi].indexOf(q.answer)),
+    [questions, shuffleMap]
+  );
 
   const score = useMemo(
     () => questions.reduce((s, q, i) => (answers[i] === q.answer ? s + 1 : s), 0),
@@ -21,7 +53,7 @@ export default function Quiz({ questions, quizId, title = 'Pop Quiz', trackId, o
   const answeredCount = Object.keys(revealed).length;
 
   function choose(qi, oi) {
-    if (revealed[qi]) return; // locked after answer (instant-feedback mode)
+    if (revealed[qi]) return; // locked after answer
     setAnswers((a) => ({ ...a, [qi]: oi }));
     setRevealed((r) => ({ ...r, [qi]: true }));
     if (trackId && questions[qi].id != null) {
@@ -31,7 +63,7 @@ export default function Quiz({ questions, quizId, title = 'Pop Quiz', trackId, o
 
   function finish() {
     setFinished(true);
-    recordQuiz(quizId, score, questions.length);
+    if (quizId) recordQuiz(quizId, score, questions.length);
     if (onComplete) onComplete(score, questions.length);
   }
 
@@ -45,6 +77,8 @@ export default function Quiz({ questions, quizId, title = 'Pop Quiz', trackId, o
     return <div className="card quiz-empty">No questions here yet — more coming soon.</div>;
   }
 
+  const showReveal = !suppressFeedback; // per-question reveal only in practice mode
+
   return (
     <div className="quiz">
       <div className="quiz-head">
@@ -53,9 +87,11 @@ export default function Quiz({ questions, quizId, title = 'Pop Quiz', trackId, o
           <p className="quiz-progress">{answeredCount} of {questions.length} answered</p>
         </div>
         {!finished && answeredCount === questions.length && (
-          <button className="btn btn-primary" onClick={finish}>See Results</button>
+          <button className="btn btn-primary" onClick={finish}>
+            {suppressFeedback ? 'Submit Exam' : 'See Results'}
+          </button>
         )}
-        {finished && (
+        {finished && !suppressFeedback && (
           <button className="btn btn-ghost" onClick={restart}>Try Again</button>
         )}
       </div>
@@ -81,8 +117,9 @@ export default function Quiz({ questions, quizId, title = 'Pop Quiz', trackId, o
       <ol className="quiz-list">
         {questions.map((q, qi) => {
           const chosen = answers[qi];
-          const isRevealed = revealed[qi];
+          const isRevealed = showReveal ? revealed[qi] : finished;
           const correct = chosen === q.answer;
+          const order = shuffleMap[qi];
           return (
             <li key={qi} className="quiz-item">
               <p className="quiz-prompt">
@@ -91,25 +128,27 @@ export default function Quiz({ questions, quizId, title = 'Pop Quiz', trackId, o
               </p>
               {q.code && <CodeBlock code={q.code} caption={q.codeCaption} highlight={q.codeHighlight} compact />}
               <div className="quiz-options" role="listbox" aria-label={`Question ${qi + 1} options`}>
-                {q.options.map((opt, oi) => {
-                  const isChosen = chosen === oi;
-                  const isAnswer = q.answer === oi;
+                {order.map((origIdx, pos) => {
+                  const isChosen = chosen === origIdx;
+                  const isAnswer = q.answer === origIdx;
                   let cls = 'option';
                   if (isRevealed) {
                     if (isAnswer) cls += ' correct';
                     else if (isChosen) cls += ' wrong';
                     else cls += ' dimmed';
+                  } else if (isChosen) {
+                    cls += ' chosen'; // exam mode: quiet selection state
                   }
                   return (
                     <button
-                      key={oi}
+                      key={pos}
                       className={cls}
                       disabled={isRevealed}
-                      onClick={() => choose(qi, oi)}
+                      onClick={() => choose(qi, origIdx)}
                       aria-pressed={isChosen}
                     >
-                      <span className="option-letter">{String.fromCharCode(65 + oi)}</span>
-                      <span className="option-text">{opt}</span>
+                      <span className="option-letter">{String.fromCharCode(65 + pos)}</span>
+                      <span className="option-text">{q.options[origIdx]}</span>
                       {isRevealed && isAnswer && <span className="option-mark ok">✓</span>}
                       {isRevealed && isChosen && !isAnswer && <span className="option-mark bad">✗</span>}
                     </button>
