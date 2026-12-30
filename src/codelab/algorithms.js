@@ -71,6 +71,9 @@ export function* insertionSortFrames(a) {
               note: `${arr[j]} > ${key} — shift it right`, stats: { ...stats } };
       j--;
     }
+    // the ENDING comparison: the check that failed and stopped the loop.
+    // (skipped only when j ran off the left edge — no element was compared)
+    if (j >= 0) stats.comparisons++;
     arr[j + 1] = key;
     sorted.push(i);
     yield { array: [...arr], indices: { j: j + 1 }, sorted: [...sorted],
@@ -461,6 +464,8 @@ export function* shellSortFrames(a) {
                 note: `Shift ${arr[j - gap]} right by gap ${gap}`, stats: { ...stats } };
         j -= gap;
       }
+      // the ENDING comparison that stopped the shift chain
+      if (j >= gap) stats.comparisons++;
       arr[j] = key;
       yield { array: [...arr], indices: { j: j },
               note: `Place ${key} at position ${j}`, stats: { ...stats } };
