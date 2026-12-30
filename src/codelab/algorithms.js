@@ -105,6 +105,7 @@ function* mergeSort(arr, lo, hi, stats) {
     stats.merges++;
     yield { array: [...arr], indices: { j: k }, range: [lo, hi],
             note: `Merge: place ${arr[k]} at position ${k}`, stats: { ...stats } };
+    k++;
   }
   while (i < left.length)  { arr[k++] = left[i++];  stats.merges++; yield { array: [...arr], indices: { j: k - 1 }, note: `Copy remaining ${arr[k - 1]}`, stats: { ...stats } }; }
   while (j < right.length) { arr[k++] = right[j++]; stats.merges++; yield { array: [...arr], indices: { j: k - 1 }, note: `Copy remaining ${arr[k - 1]}`, stats: { ...stats } }; }
