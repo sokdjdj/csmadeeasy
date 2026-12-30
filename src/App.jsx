@@ -1,10 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import NotesPage from './pages/NotesPage.jsx';
-import McqPage from './pages/McqPage.jsx';
-import TutorialsPage from './pages/TutorialsPage.jsx';
-import CodeLabPage from './pages/CodeLabPage.jsx';
-import ReferencePage from './pages/ReferencePage.jsx';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import './App.css';
+
+// pages are code-split: each route loads its own chunk on first visit,
+// so the initial bundle only carries the shell
+const NotesPage = lazy(() => import('./pages/NotesPage.jsx'));
+const McqPage = lazy(() => import('./pages/McqPage.jsx'));
+const TutorialsPage = lazy(() => import('./pages/TutorialsPage.jsx'));
+const CodeLabPage = lazy(() => import('./pages/CodeLabPage.jsx'));
+const ReferencePage = lazy(() => import('./pages/ReferencePage.jsx'));
 
 const NAV = [
   { id: 'notes', label: 'Study Notes', component: NotesPage },
@@ -67,7 +70,9 @@ export default function App() {
       </header>
 
       <main className="app-shell">
-        <Page />
+        <Suspense fallback={<div className="page-loading" role="status">Loading…</div>}>
+          <Page />
+        </Suspense>
       </main>
 
       <footer className="app-footer">

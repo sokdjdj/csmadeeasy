@@ -75,3 +75,12 @@
   .brand-course { display: none; }
   .app-header-inner { padding: var(--space-2) var(--space-4); }
 }
+
+.page-loading {
+  text-align: center;
+  padding: var(--space-8) 0;
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  letter-spacing: 0.08em;
+}
