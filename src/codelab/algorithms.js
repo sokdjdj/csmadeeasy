@@ -479,11 +479,33 @@ export function* astarFrames(graph, sourceId, targetId) {
   const nodes = graph.nodes;
   const edges = graph.edges;
   const pos = graph.pos || {};
+
+  // ---- admissible heuristic ----
+  // h(n) must never EXCEED the true remaining cost, or A* can settle nodes
+  // non-optimally. Straight-line distance is a lower bound on path length;
+  // scaling it by the SMALLEST weight-per-unit-length ratio over all edges
+  // keeps it a lower bound on cost too:
+  //   true cost >= (min ratio) x (path length) >= (min ratio) x (straight line)
+  // Without positions, h falls back to 0 (Dijkstra behaviour — always safe).
+  let minRatio = 0;
+  if (pos[sourceId] && pos[targetId]) {
+    minRatio = Infinity;
+    for (const e of edges) {
+      const a = pos[e.from];
+      const b = pos[e.to];
+      if (a && b) {
+        const len = Math.hypot(a.x - b.x, a.y - b.y);
+        if (len > 0) minRatio = Math.min(minRatio, e.weight / len);
+      }
+    }
+    if (!isFinite(minRatio)) minRatio = 0;
+  }
+
   const h = (id) => {
-    const p = pos[id] && pos[targetId];
-    if (!p) return 0;
-    return Math.abs((pos[id].x - pos[targetId].x)) / 8
-         + Math.abs((pos[id].y - pos[targetId].y)) / 8;
+    const p = pos[id];
+    const t = pos[targetId];
+    if (!p || !t || minRatio === 0) return 0;
+    return minRatio * Math.hypot(p.x - t.x, p.y - t.y);
   };
 
   const g = {};          // cost so far
