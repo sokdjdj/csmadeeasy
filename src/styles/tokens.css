@@ -97,6 +97,12 @@ body {
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 var(--space-5) var(--space-8);
+  min-width: 0;          /* allow children to shrink on narrow screens */
+  overflow-x: clip;      /* nothing may push the page wider than the viewport */
+}
+
+@media (max-width: 560px) {
+  .app-shell { padding-left: var(--space-3); padding-right: var(--space-3); }
 }
 
 /* ---- Glass card (the recurring surface) ---- */

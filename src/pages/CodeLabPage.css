@@ -1,14 +1,23 @@
-.codelab-page { display: flex; flex-direction: column; gap: var(--space-5); }
+.codelab-page { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+.codelab-page .page-sub, .codelab-page .algo-blurb { overflow-wrap: break-word; }
 
 .cl-module-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: var(--space-3);
+  /* phones: single column, never wider than the viewport */
+  min-width: 0;
+}
+@media (max-width: 560px) {
+  .cl-module-grid { grid-template-columns: 1fr; }
+  .codelab-page { min-width: 0; }
 }
 .cl-module {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;                 /* let the card shrink on phones */
+  overflow-wrap: anywhere;      /* long blurbs wrap instead of forcing width */
   text-align: left;
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
@@ -25,7 +34,7 @@
 
 .cl-module-icon { font-size: var(--text-xl); }
 .cl-module-name { font-weight: 700; }
-.cl-module-blurb { font-size: var(--text-xs); color: var(--text-secondary); }
+.cl-module-blurb { font-size: var(--text-xs); color: var(--text-secondary); min-width: 0; overflow-wrap: anywhere; }
 
 .cl-coming { text-align: center; padding: var(--space-7); }
 .cl-coming-title {

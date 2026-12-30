@@ -56,7 +56,7 @@
 .nav-link:hover { color: var(--text-primary); background: var(--bg-raised); }
 .nav-link.active { color: var(--accent); background: var(--accent-subtle); }
 
-.app-shell { flex: 1; padding-top: var(--space-7); padding-bottom: var(--space-8); }
+.app-shell { flex: 1; padding-top: var(--space-7); padding-bottom: var(--space-8); min-width: 0; max-width: 1200px; margin: 0 auto; width: 100%; }
 
 .app-footer {
   border-top: 1px solid var(--border-subtle);

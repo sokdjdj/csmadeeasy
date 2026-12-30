@@ -40,6 +40,13 @@
   padding: var(--space-4) var(--space-5);
 }
 .lab-control { display: flex; flex-direction: column; gap: 6px; min-width: 180px; }
+
+/* phones: controls stack instead of forcing horizontal overflow */
+@media (max-width: 560px) {
+  .lab-control { min-width: 0; flex: 1 1 140px; }
+  .lab-controls { flex-wrap: wrap; }
+  .lab-buttons { margin-left: 0; }
+}
 .lab-label {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
