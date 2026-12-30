@@ -263,25 +263,9 @@ export default function GraphLab() {
   const curEdge = f?.currentEdge;
 
   // the via map (reconstruct predecessors from the frame history)
-  const viaMap = useMemo(() => {
-    if (!f) return {};
-    const frames = framesRef.current;
-    const via = {};
-    // walk frames up to the current step, replaying relaxation updates:
-    // each frame's dist snapshot tells us the current best cost per node;
-    // a node's predecessor is the settled node whose relaxation improved it.
-    // Simpler and robust: re-derive by replaying the generator is complex —
-    // instead we read dist snapshots: for the final path we have prev info
-    // in the path frames. For the table we show dist + status only, and
-    // reconstruct via from the path frame when present.
-    if (f.path && f.path.length > 1) {
-      for (let i = 0; i < f.path.length - 1; i++) {
-        via[f.path[i + 1]] = f.path[i];
-      }
-    }
-    void frames;
-    return via;
-  }, [f]);
+  // Via column: the LIVE predecessor map from the current frame — fills as
+  // relaxations improve distances, not only once the path is final
+  const viaMap = f?.prev || {};
 
   function nodeCls(id) {
     if (pathSet.has(id)) return 'gnode path';

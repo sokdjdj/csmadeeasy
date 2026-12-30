@@ -207,6 +207,7 @@ export function* dijkstraFrames(graph, sourceId, targetId) {
 
   const snap = (note, currentEdge, relaxing) => ({
     dist: { ...dist },
+    prev: { ...prev },          // live predecessor map -> the Via column
     visited: [...visited],
     frontier: [...frontier],
     currentEdge,
@@ -257,18 +258,19 @@ export function* dijkstraFrames(graph, sourceId, targetId) {
       if (visited.has(other)) continue;
       const candidate = dist[best] + weight;
       const improved = dist[other] == null || candidate < dist[other];
+      const oldDist = dist[other];
       frontier.add(other);
+      if (improved) {
+        dist[other] = candidate;
+        prev[other] = best;         // applied BEFORE the yield: the frame
+      }                             // shows the new distance AND its new via
       yield snap(
         improved
-          ? `Relax edge ${best}–${other}: ${dist[best]} + ${weight} = ${candidate} is better than ${dist[other] ?? '∞'} → update distance to ${candidate}.`
+          ? `Relax edge ${best}–${other}: ${dist[best]} + ${weight} = ${candidate} is better than ${oldDist ?? '∞'} → distance is now ${candidate} via ${best}.`
           : `Relax edge ${best}–${other}: ${dist[best]} + ${weight} = ${candidate} is NOT better than ${dist[other]} → keep ${dist[other]}.`,
         { from: best, to: other },
         improved
       );
-      if (improved) {
-        dist[other] = candidate;
-        prev[other] = best;
-      }
     }
   }
 
@@ -534,6 +536,7 @@ export function* astarFrames(graph, sourceId, targetId) {
 
   const snap = (note, currentEdge) => ({
     dist: { ...g },           // reuse the graph renderer's dist labels
+    prev: { ...prev },          // live predecessor map -> the Via column
     visited: [...closed],
     frontier: [...open],
     currentEdge,
