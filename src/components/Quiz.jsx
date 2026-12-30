@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import CodeBlock from './CodeBlock.jsx';
 import './Quiz.css';
-import { recordQuiz, recordMcq } from '../lib/progress.js';
+import { recordQuiz, recordMcq, recordAttempt } from '../lib/progress.js';
 
 /**
  * Shared quiz engine used by pop quizzes, the MCQ bank and mock exams.
@@ -57,7 +57,9 @@ export default function Quiz({ questions, quizId, title = 'Pop Quiz', trackId, o
     setAnswers((a) => ({ ...a, [qi]: oi }));
     setRevealed((r) => ({ ...r, [qi]: true }));
     if (trackId && questions[qi].id != null) {
-      recordMcq(trackId, questions[qi].id, oi === questions[qi].answer);
+      const correct = oi === questions[qi].answer;
+      recordMcq(trackId, questions[qi].id, correct);
+      recordAttempt(trackId, questions[qi].id, correct);
     }
   }
 
