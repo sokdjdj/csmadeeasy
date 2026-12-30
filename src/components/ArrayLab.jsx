@@ -362,7 +362,15 @@ export default function ArrayLab({ mode }) {
             <span className="lab-label">Target</span>
             <input
               type="number" min={0} max={99} value={target}
-              onChange={(e) => setTarget(Number(e.target.value))}
+              onChange={(e) => {
+                setTarget(Number(e.target.value));
+                // cached frames encode the OLD target — invalidate them so the
+                // next Play/Step rebuilds against the new one
+                stop();
+                framesRef.current = [];
+                setFrame(null);
+                setStepIdx(0);
+              }}
               disabled={playing}
               aria-label="Search target value"
             />
