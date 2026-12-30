@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { notesData } from '../data/notes.js';
-import { mcqBank } from '../data/mcq.js';
 import NotesBlocks from '../components/NotesBlocks.jsx';
 import Quiz from '../components/Quiz.jsx';
 import VideoSuggestions from '../components/VideoSuggestions.jsx';
 import { isTopicDone, markTopicDone } from '../lib/progress.js';
+import { drillChapter } from '../lib/chapterLinks.js';
 import './NotesPage.css';
 
 export default function NotesPage() {
@@ -40,16 +40,6 @@ export default function NotesPage() {
   const matchCount = q
     ? weeks.reduce((n, w) => n + w.chapters.reduce((m, c) => m + c.topics.length, 0), 0)
     : allTopics.length;
-
-  function goToMcq(topicName) {
-    const bank = mcqBank[0];
-    // find which bank has a matching topic, best-effort: match on topic name words
-    window.location.hash = '/mcq';
-    setTimeout(() => {
-      window.dispatchEvent(new CustomEvent('csmadeeasy:mcq-topic', { detail: topicName }));
-    }, 60);
-    void bank;
-  }
 
   return (
     <div className="notes-page">
@@ -123,7 +113,7 @@ export default function NotesPage() {
                             >
                               {done ? 'Topic completed ✓' : 'Mark topic as completed'}
                             </button>
-                            <TopicLinks week={week} topic={topic} onMcq={goToMcq} />
+                            <TopicLinks chapterId={ch.id} topic={topic} />
                           </div>
                         </div>
                       )}
@@ -141,8 +131,8 @@ export default function NotesPage() {
   );
 }
 
-/** Deep links: drill this topic in the MCQ Bank / watch related algorithms in Code Lab. */
-function TopicLinks({ week, topic, onMcq }) {
+/** Deep links: drill this chapter in the MCQ Bank / watch related algorithms in Code Lab. */
+function TopicLinks({ chapterId, topic }) {
   const codeLabTopics = {
     'ch5-algorithms': [
       { label: 'Watch bubble sort run', hash: '/codelab' },
@@ -153,7 +143,7 @@ function TopicLinks({ week, topic, onMcq }) {
   const links = codeLabTopics[topic.id] || [];
   return (
     <div className="topic-links">
-      <button className="topic-link" onClick={() => onMcq(topic.title.split('—')[0].trim())}>
+      <button className="topic-link" onClick={() => drillChapter(chapterId)}>
         Drill this chapter in the MCQ Bank →
       </button>
       {links.map((l) => (

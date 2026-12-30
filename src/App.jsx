@@ -15,7 +15,8 @@ const NAV = [
 ];
 
 function currentRoute() {
-  const hash = window.location.hash.replace('#/', '').replace('#', '');
+  // strip the leading #/ and any ?query=… (bank selection etc.) before matching
+  const hash = window.location.hash.replace('#/', '').replace('#', '').split('?')[0];
   return NAV.find((n) => n.id === hash)?.id || 'notes';
 }
 

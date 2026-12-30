@@ -2,11 +2,17 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { mcqBankWithIds as mcqBank } from '../data/mcq-ids.js';
 import Quiz from '../components/Quiz.jsx';
 import { getMcqStats, clearMcqMissed } from '../lib/progress.js';
+import { bankFromHash } from '../lib/chapterLinks.js';
 import './McqPage.css';
 
 /** Filter panel + quiz session. Questions are sampled into a session. */
 export default function McqPage() {
-  const [activeBank, setActiveBank] = useState(mcqBank[0].id);
+  // initial bank from the hash (?bank=mcq-ch5) — works on first mount too,
+  // so the notes-page drill links land correctly regardless of mount order
+  const [activeBank, setActiveBank] = useState(() => {
+    const fromHash = bankFromHash();
+    return fromHash && mcqBank.some((b) => b.id === fromHash) ? fromHash : mcqBank[0].id;
+  });
   const [session, setSession] = useState(null); // { questions, label, review }
   const [topicFilter, setTopicFilter] = useState('All');
   const [, force] = useState(0);
@@ -39,31 +45,20 @@ export default function McqPage() {
     return () => clearInterval(int);
   }, [session]);
 
-  // cross-link from the notes page: pick the bank/topic whose topic name matches
+  // hash-driven bank selection (drill links from the notes page): react when
+  // the hash changes while mounted — no word matching, explicit bank ids
   useEffect(() => {
-    const onTopic = (e) => {
-      const wanted = String(e.detail || '').toLowerCase();
-      const words = wanted.split(/[\s&—-]+/).filter((w) => w.length > 3);
-      // choose the bank with the most topic-name overlap
-      let bestBank = null;
-      let bestScore = 0;
-      for (const b of mcqBank) {
-        for (const t of new Set(b.questions.map((q) => q.topic))) {
-          const tl = t.toLowerCase();
-          const score = words.reduce((s, w) => s + (tl.includes(w) ? 1 : 0), 0)
-            + (wanted.includes(tl) ? 2 : 0);
-          if (score > bestScore) { bestScore = score; bestBank = b; }
-        }
-      }
-      if (bestBank) {
-        setActiveBank(bestBank.id);
+    const onHash = () => {
+      const fromHash = bankFromHash();
+      if (fromHash && mcqBank.some((b) => b.id === fromHash) && fromHash !== activeBank) {
+        setActiveBank(fromHash);
         setSession(null);
         setTopicFilter('All');
       }
     };
-    window.addEventListener('csmadeeasy:mcq-topic', onTopic);
-    return () => window.removeEventListener('csmadeeasy:mcq-topic', onTopic);
-  }, []);
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, [activeBank]);
 
   function startQuiz() {
     const pool = topicFilter === 'All'
