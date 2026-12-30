@@ -50,14 +50,18 @@ const GUIDES = {
       'Bubble sort sweeps the array comparing NEIGHBOURS: an out-of-order pair swaps, an in-order pair stays. Each full pass carries the largest remaining value to its final slot at the end — watch the sorted region grow from the right. Small values drift left only one place per pass, which is why bubble sort is slow on big arrays.',
       'Best O(n) on already-sorted input (with the early-exit optimisation), worst O(n²). It is taught first because the idea fits in one sentence — not because anyone uses it at scale.',
     ],
-    code: `for (int pass = 1; pass < a.length; pass++) {
-    for (int i = 0; i < a.length - 1; i++) {
+    code: `boolean swapped;                       // early-exit flag
+for (int pass = 1; pass < a.length; pass++) {
+    swapped = false;
+    for (int i = 0; i < a.length - pass; i++) {
         if (a[i] > a[i + 1]) {
             int hold = a[i];        // three-line swap
             a[i] = a[i + 1];
             a[i + 1] = hold;
+            swapped = true;
         }
     }
+    if (!swapped) break;            // pass with no swaps: sorted
 }`,
   },
   selection: {
@@ -108,15 +112,17 @@ const GUIDES = {
     explain: [
       'Merge sort splits the array in half recursively until pieces are trivially sorted (length ≤ 1), then MERGES sorted halves back together by repeatedly taking the smaller front element. Every level processes all n elements; there are log₂ n levels — O(n log n) always, with no worst case. The price: merging needs a temporary array (not in-place).',
     ],
-    code: `static void mergeSort(int[] a, int lo, int hi) {
+    code: `import java.util.Arrays;
+
+static void mergeSort(int[] a, int lo, int hi) {
     if (lo >= hi) return;
     int mid = (lo + hi) / 2;
     mergeSort(a, lo, mid);           // sort left half
     mergeSort(a, mid + 1, hi);       // sort right half
 
     // merge: take the smaller front each time
-    int[] left = copyOfRange(a, lo, mid + 1);
-    int[] right = copyOfRange(a, mid + 1, hi + 1);
+    int[] left = Arrays.copyOfRange(a, lo, mid + 1);
+    int[] right = Arrays.copyOfRange(a, mid + 1, hi + 1);
     int i = 0, j = 0, k = lo;
     while (i < left.length && j < right.length)
         a[k++] = (left[i] <= right[j]) ? left[i++] : right[j++];

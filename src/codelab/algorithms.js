@@ -9,6 +9,7 @@ export function* bubbleSortFrames(a) {
   const sorted = [];
   const stats = { comparisons: 0, swaps: 0 };
   for (let i = 0; i < n - 1; i++) {
+    let swappedThisPass = false;
     for (let j = 0; j < n - 1 - i; j++) {
       stats.comparisons++;
       yield { array: [...arr], indices: { j: j, k: j + 1 }, sorted: [...sorted],
@@ -16,11 +17,20 @@ export function* bubbleSortFrames(a) {
       if (arr[j] > arr[j + 1]) {
         [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
         stats.swaps++;
+        swappedThisPass = true;
         yield { array: [...arr], indices: { j: j, k: j + 1 }, sorted: [...sorted],
                 note: `${arr[j + 1]} > ${arr[j]} — swap them`, swapped: true, stats: { ...stats } };
       }
     }
     sorted.push(n - 1 - i);
+    // EARLY EXIT: a full pass with no swaps means the array is already in
+    // order — every remaining position locks in at once
+    if (!swappedThisPass) {
+      for (let k = n - 2 - i; k >= 0; k--) sorted.push(k);
+      yield { array: [...arr], indices: {}, sorted: [...sorted],
+              note: `No swaps this pass — already in order. Early exit: everything is sorted.`, stats: { ...stats } };
+      return;
+    }
     yield { array: [...arr], indices: {}, sorted: [...sorted],
             note: `Position ${n - i} locked in — largest remaining value bubbled to the end`, stats: { ...stats } };
   }
