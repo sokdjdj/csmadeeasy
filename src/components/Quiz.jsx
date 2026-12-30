@@ -64,7 +64,16 @@ export default function Quiz({ questions, quizId, title = 'Pop Quiz', trackId, o
   function finish() {
     setFinished(true);
     if (quizId) recordQuiz(quizId, score, questions.length);
-    if (onComplete) onComplete(score, questions.length);
+    if (onComplete) {
+      // results: one entry per question — { question, chosen, correct }
+      // lets exam mode build per-chapter scorecards
+      const results = questions.map((q, i) => ({
+        question: q,
+        chosen: answers[i],
+        correct: answers[i] === q.answer,
+      }));
+      onComplete(score, questions.length, results);
+    }
   }
 
   function restart() {
@@ -80,7 +89,7 @@ export default function Quiz({ questions, quizId, title = 'Pop Quiz', trackId, o
   const showReveal = !suppressFeedback; // per-question reveal only in practice mode
 
   return (
-    <div className="quiz">
+    <div className={`quiz${suppressFeedback ? ' exam-mode' : ''}`}>
       <div className="quiz-head">
         <div>
           <p className="eyebrow">{title}</p>

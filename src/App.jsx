@@ -8,10 +8,12 @@ const McqPage = lazy(() => import('./pages/McqPage.jsx'));
 const TutorialsPage = lazy(() => import('./pages/TutorialsPage.jsx'));
 const CodeLabPage = lazy(() => import('./pages/CodeLabPage.jsx'));
 const ReferencePage = lazy(() => import('./pages/ReferencePage.jsx'));
+const ExamPage = lazy(() => import('./pages/ExamPage.jsx'));
 
 const NAV = [
   { id: 'notes', label: 'Study Notes', component: NotesPage },
   { id: 'mcq', label: 'MCQ Bank', component: McqPage },
+  { id: 'exam', label: 'Mock Exam', component: ExamPage },
   { id: 'tutorials', label: 'Tutorial Guide', component: TutorialsPage },
   { id: 'codelab', label: 'Code Lab', component: CodeLabPage },
   { id: 'reference', label: 'Reference', component: ReferencePage },

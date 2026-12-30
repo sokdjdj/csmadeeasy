@@ -139,3 +139,22 @@
   border-color: rgba(125, 211, 252, 0.45);
   background: var(--accent-subtle);
 }
+
+/* ---- exam mode: the question is the primary content ----
+   Larger prompt type, more line-height and breathing room — exam questions
+   get read once, under time pressure, so they get display treatment. */
+.quiz.exam-mode .quiz-prompt {
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+.quiz.exam-mode .quiz-type-tag { display: none; }   /* type labels are noise mid-exam */
+.quiz.exam-mode .quiz-options { gap: var(--space-2); }
+.quiz.exam-mode .option {
+  font-size: var(--text-base);
+  padding: 13px 16px;
+  line-height: 1.45;
+}
+.quiz.exam-mode .quiz-item { padding: var(--space-5) var(--space-5); }
+.quiz.exam-mode .quiz-item + .quiz-item {
+  margin-top: var(--space-4);
+}
