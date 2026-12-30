@@ -8,18 +8,21 @@ export function* bubbleSortFrames(a) {
   const n = arr.length;
   const sorted = [];
   const stats = { comparisons: 0, swaps: 0 };
+  const vars = () => ({ swapped: null, pass: null, i: null, a: [...arr] });
   for (let i = 0; i < n - 1; i++) {
     let swappedThisPass = false;
     for (let j = 0; j < n - 1 - i; j++) {
       stats.comparisons++;
       yield { array: [...arr], indices: { j: j, k: j + 1 }, sorted: [...sorted],
-              note: `Compare ${arr[j]} and ${arr[j + 1]}`, stats: { ...stats } };
+              note: `Compare ${arr[j]} and ${arr[j + 1]}`, stats: { ...stats },
+              javaLine: 5, vars: { swapped: swappedThisPass, pass: i + 1, i: j, a: [...arr] } };
       if (arr[j] > arr[j + 1]) {
         [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
         stats.swaps++;
         swappedThisPass = true;
         yield { array: [...arr], indices: { j: j, k: j + 1 }, sorted: [...sorted],
-                note: `${arr[j + 1]} > ${arr[j]} — swap them`, swapped: true, stats: { ...stats } };
+                note: `${arr[j + 1]} > ${arr[j]} — swap them`, swapped: true, stats: { ...stats },
+                javaLine: 6, vars: { swapped: true, pass: i + 1, i: j, a: [...arr] } };
       }
     }
     sorted.push(n - 1 - i);
@@ -28,14 +31,17 @@ export function* bubbleSortFrames(a) {
     if (!swappedThisPass) {
       for (let k = n - 2 - i; k >= 0; k--) sorted.push(k);
       yield { array: [...arr], indices: {}, sorted: [...sorted],
-              note: `No swaps this pass — already in order. Early exit: everything is sorted.`, stats: { ...stats } };
+              note: `No swaps this pass — already in order. Early exit: everything is sorted.`, stats: { ...stats },
+              javaLine: 12, vars: { swapped: false, pass: i + 1, i: null, a: [...arr] } };
       return;
     }
     yield { array: [...arr], indices: {}, sorted: [...sorted],
-            note: `Position ${n - i} locked in — largest remaining value bubbled to the end`, stats: { ...stats } };
+            note: `Position ${n - i} locked in — largest remaining value bubbled to the end`, stats: { ...stats },
+            javaLine: 12, vars: { swapped: swappedThisPass, pass: i + 1, i: null, a: [...arr] } };
   }
   sorted.push(0);
-  yield { array: [...arr], indices: {}, sorted: [...sorted], note: 'Sorted!', stats: { ...stats } };
+  yield { array: [...arr], indices: {}, sorted: [...sorted], note: 'Sorted!', stats: { ...stats },
+          javaLine: 13, vars: vars() };
 }
 
 export function* selectionSortFrames(a) {
@@ -160,29 +166,39 @@ function* quickSort(arr, lo, hi, stats) {
 export function* linearSearchFrames(a, target) {
   const arr = [...a];
   for (let i = 0; i < arr.length; i++) {
-    yield { array: [...arr], indices: { j: i }, note: `Check index ${i}: ${arr[i]} vs ${target}` };
+    yield { array: [...arr], indices: { j: i }, note: `Check index ${i}: ${arr[i]} vs ${target}`,
+            javaLine: 2, vars: { i, key: target, 'a[i]': arr[i] } };
     if (arr[i] === target) {
-      yield { array: [...arr], indices: { j: i, found: i }, note: `Found ${target} at index ${i} — after ${i + 1} checks` };
+      yield { array: [...arr], indices: { j: i, found: i }, note: `Found ${target} at index ${i} — after ${i + 1} checks`,
+              javaLine: 3, vars: { i, key: target, 'a[i]': arr[i], 'return': i } };
       return;
     }
   }
-  yield { array: [...arr], indices: {}, note: `${target} is not in the array — ${arr.length} checks` };
+  yield { array: [...arr], indices: {}, note: `${target} is not in the array — ${arr.length} checks`,
+          javaLine: 5, vars: { key: target, 'return': -1 } };
 }
 
 export function* binarySearchFrames(a, target) {
   const arr = [...a];
   let lo = 0, hi = arr.length - 1;
+  yield { array: [...arr], indices: {}, note: `Start: low = 0, high = ${hi}`,
+          javaLine: 1, vars: { low: 0, high: hi, key: target } };
   while (lo <= hi) {
     const mid = Math.floor((lo + hi) / 2);
-    yield { array: [...arr], indices: { j: mid }, range: [lo, hi], note: `Search [${lo}..${hi}] — middle is ${arr[mid]} vs ${target}` };
+    yield { array: [...arr], indices: { j: mid }, range: [lo, hi], note: `Search [${lo}..${hi}] — middle is ${arr[mid]} vs ${target}`,
+            javaLine: 3, vars: { low: lo, high: hi, mid, key: target, 'a[mid]': arr[mid] } };
     if (arr[mid] === target) {
-      yield { array: [...arr], indices: { j: mid, found: mid }, note: `Found ${target} at index ${mid}` };
+      yield { array: [...arr], indices: { j: mid, found: mid }, note: `Found ${target} at index ${mid}`,
+              javaLine: 4, vars: { low: lo, high: hi, mid, key: target, 'return': mid } };
       return;
     }
     if (arr[mid] < target) lo = mid + 1;
     else hi = mid - 1;
+    yield { array: [...arr], indices: {}, range: [lo, hi], note: `Range narrows to [${lo}..${hi}]`,
+            javaLine: arr[mid] < target ? 6 : 5, vars: { low: lo, high: hi, key: target } };
   }
-  yield { array: [...arr], indices: {}, note: `${target} is not in the array` };
+  yield { array: [...arr], indices: {}, note: `${target} is not in the array`,
+          javaLine: 8, vars: { key: target, 'return': -1 } };
 }
 
 // ---------- Dijkstra ----------

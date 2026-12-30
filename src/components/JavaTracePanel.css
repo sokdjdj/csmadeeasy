@@ -1,0 +1,40 @@
+.jtp { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-2); }
+.jtp-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.jtp-title { margin: 0; font-size: var(--text-sm); font-weight: 700; }
+.jtp-hint {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+/* the executing line: accent-tinted instead of the error red CodeBlock uses */
+.jtp .code-line.hl {
+  background: var(--accent-subtle);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+/* variable watch strip */
+.jtp-vars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  background: var(--bg-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+}
+.jtp-var {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+.jtp-var-name { color: var(--syn-type); }
+.jtp-var-value {
+  color: var(--syn-number);
+  font-variant-numeric: tabular-nums;
+}

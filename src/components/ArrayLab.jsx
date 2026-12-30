@@ -7,6 +7,7 @@ import {
 } from '../codelab/algorithms.js';
 import { usePlayer } from '../codelab/usePlayer.js';
 import AlgorithmGuide from './AlgorithmGuide.jsx';
+import JavaTracePanel from './JavaTracePanel.jsx';
 
 const SORTS = [
   { id: 'bubble', name: 'Bubble Sort', gen: bubbleSortFrames,
@@ -42,6 +43,37 @@ const SEARCHES = [
 function randomArray(n) {
   return Array.from({ length: n }, () => Math.floor(Math.random() * 95) + 5);
 }
+
+// Java sources for the step-synced trace panel — line numbers MUST match
+// the javaLine values emitted by the generators in codelab/algorithms.js
+const TRACE_SOURCES = {
+  bubble: `boolean swapped;                       // early-exit flag
+for (int pass = 1; pass < a.length; pass++) {
+    swapped = false;
+    for (int i = 0; i < a.length - pass; i++) {
+        if (a[i] > a[i + 1]) {
+            int hold = a[i];        // three-line swap
+            a[i] = a[i + 1];
+            a[i + 1] = hold;
+            swapped = true;
+        }
+    }
+    if (!swapped) break;            // pass with no swaps: sorted
+}`,
+  linear: `for (int i = 0; i < a.length; i++) {
+    if (a[i] == key)
+        return i;
+}
+return -1;`,
+  binary: `int low = 0, high = a.length - 1;
+while (low <= high) {
+    int mid = (low + high) / 2;
+    if (key == a[mid]) return mid;
+    else if (key < a[mid]) high = mid - 1;
+    else low = mid + 1;
+}
+return -1;`,
+};
 
 // per-algorithm explanation + Java skeleton for the guide section
 const GUIDES = {
@@ -413,6 +445,14 @@ export default function ArrayLab({ mode }) {
           );
         })}
       </div>
+
+      {/* step-synced Java trace for the annotated algorithms */}
+      <JavaTracePanel
+        code={TRACE_SOURCES[algoId]}
+        caption={`${algoId}-trace.java`}
+        frame={frame}
+        visible={mode === 'sort' ? algoId === 'bubble' : true}
+      />
 
       <div className="viz-status">
         <p className="viz-note" role="status" aria-live="polite">
