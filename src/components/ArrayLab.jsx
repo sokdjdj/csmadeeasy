@@ -385,7 +385,8 @@ export default function ArrayLab({ mode }) {
           const sortedSet = new Set(f.sorted || []);
           let cls = 'bar';
           if (f.indices?.found === i) cls += ' found';
-          else if (ind.j === i || ind.k === i) cls += ind.pivot === i ? ' pivot' : ' active';
+          else if (ind.pivot === i) cls += ' pivot';                 // pivot bar: always visible
+          else if (ind.j === i || ind.k === i) cls += ' active';     // active compare/swap
           else if (f.range && i >= f.range[0] && i <= f.range[1]) cls += ' in-range';
           if (sortedSet.has(i)) cls += ' sorted';
           // label only when there is room: value on top, index below

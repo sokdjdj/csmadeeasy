@@ -139,8 +139,8 @@ function* quickSort(arr, lo, hi, stats) {
   }
   [arr[i], arr[hi]] = [arr[hi], arr[i]];
   stats.swaps++;
-  yield { array: [...arr], indices: { j: i },
-          note: `Pivot ${arr[i]} lands at its final position ${i}`, stats: { ...stats } };
+  yield { array: [...arr], indices: { j: i, pivot: i, sorted: [i] },
+          note: `Pivot ${arr[i]} lands at its final position ${i} — it is now sorted`, stats: { ...stats } };
   yield* quickSort(arr, lo, i - 1, stats);
   yield* quickSort(arr, i + 1, hi, stats);
 }
