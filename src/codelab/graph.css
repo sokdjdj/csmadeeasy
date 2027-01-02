@@ -1,0 +1,43 @@
+.graph-viz { background: #0d1117; }
+.gd { width: 100%; max-width: 760px; aspect-ratio: 100 / 62; display: block; margin: 0 auto; cursor: crosshair; }
+.cl-stage .gd .gedge { stroke: #2b3d4a; stroke-width: .6; cursor: pointer; transition: stroke 300ms; }
+.cl-stage .gd .gedge.settled { stroke: #3f7f91; }
+.cl-stage .gd .gedge.relaxing { stroke-dasharray: none; animation: none; }
+
+.gd-trail { fill: none; stroke-linecap: round; stroke-width: 1; pointer-events: none;
+  stroke-dasharray: 1; stroke-dashoffset: 1; animation: gd-draw 420ms cubic-bezier(.65,0,.35,1) forwards; }
+.gd-trail.look   { stroke: #58c4dd; }
+.gd-trail.better { stroke: #83c167; }
+.gd-trail.route  { stroke: #f4d345; stroke-width: 1.5; animation-duration: 300ms; }
+@keyframes gd-draw { to { stroke-dashoffset: 0; } }
+
+.cl-stage .gd .gnode { cursor: pointer; }
+.cl-stage .gd .gnode circle { fill: #0d1117; stroke: #6a8797; stroke-width: .5; }
+.cl-stage .gd .gnode.frontier circle { stroke: #f4d345; stroke-dasharray: 1.2 .8; }
+.cl-stage .gd .gnode.visited circle { fill: #173845; stroke: #58c4dd; stroke-width: .7; }
+.cl-stage .gd .gnode.source circle { fill: #1f3a2a; stroke: #83c167; stroke-width: .9; }
+.cl-stage .gd .gnode.target circle { stroke: #fc6255; stroke-width: .9; }
+.cl-stage .gd .gnode.path circle { fill: #3d3618; stroke: #f4d345; stroke-width: .9; }
+.cl-stage .gd .gnode.selected circle { stroke: #fff; }
+.cl-stage .gd .gnode circle.gd-halo { fill: none; stroke: #58c4dd; pointer-events: none;
+  transform-box: fill-box; transform-origin: center; animation: gd-halo 900ms ease-out infinite; }
+@keyframes gd-halo { from { opacity: .9; } to { opacity: 0; transform: scale(1.8); } }
+
+.gd text { text-anchor: middle; pointer-events: none; font-family: "Latin Modern Math", "Cambria Math", Georgia, serif; }
+.gd-name { fill: #ece6e2; font-size: 2.8px; paint-order: stroke; stroke: #0d1117; stroke-width: .8px; }
+.gd-dist { fill: #ece6e2; font-size: 3px; font-style: italic; transform-box: fill-box; transform-origin: center; animation: gd-pop 300ms ease-out; }
+@keyframes gd-pop { from { opacity: 0; transform: scale(1.6); } }
+.gd-weight circle { fill: #0d1117; }
+.gd-weight text { fill: #9fb3bf; font-size: 2.4px; }
+.gd.dense .gd-name { font-size: 2.3px; }
+
+.graph-legend .sw.source { background: #1f3a2a; border-color: #83c167; }
+.graph-legend .sw.target { background: #0d1117; border-color: #fc6255; }
+.graph-legend .sw.frontier { background: #0d1117; border: 1.5px dashed #f4d345; }
+.graph-legend .sw.visited { background: #173845; border-color: #58c4dd; }
+.graph-legend .sw.path { background: #3d3618; border-color: #f4d345; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gd-trail { animation: none; stroke-dashoffset: 0; }
+  .cl-stage .gd .gnode circle.gd-halo, .gd-dist { animation: none; }
+}
