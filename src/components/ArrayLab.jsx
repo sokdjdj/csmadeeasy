@@ -1,11 +1,12 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import './SortingLab.css';
 import {
   bubbleSortFrames, selectionSortFrames, insertionSortFrames,
   mergeSortFrames, quickSortFrames, heapSortFrames, shellSortFrames,
   linearSearchFrames, binarySearchFrames,
 } from '../codelab/algorithms.js';
-import { usePlayer } from '../codelab/usePlayer.js';
+import SortDiagram from '../codelab/SortDiagram.jsx';
+import { usePlayer, stepsPerSecond } from '../codelab/usePlayer.js';
 import AlgorithmGuide from './AlgorithmGuide.jsx';
 import JavaTracePanel from './JavaTracePanel.jsx';
 
@@ -354,7 +355,6 @@ export default function ArrayLab({ mode }) {
   }, [size, algoKey]);
 
   const arr = frame ? frame.array : data;
-  const maxVal = useMemo(() => Math.max(...arr, 10), [arr]);
 
   return (
     <div className="array-lab">
@@ -424,27 +424,12 @@ export default function ArrayLab({ mode }) {
         </div>
       </div>
 
-      <div className={`viz card${size > 60 ? ' dense' : ''}`} aria-hidden="true">
-        {arr.map((v, i) => {
-          const f = frame || {};
-          const ind = f.indices || {};
-          const sortedSet = new Set(f.sorted || []);
-          let cls = 'bar';
-          if (f.indices?.found === i) cls += ' found';
-          else if (ind.pivot === i) cls += ' pivot';                 // pivot bar: always visible
-          else if (ind.j === i || ind.k === i) cls += ' active';     // active compare/swap
-          else if (f.range && i >= f.range[0] && i <= f.range[1]) cls += ' in-range';
-          if (sortedSet.has(i)) cls += ' sorted';
-          // label only when there is room: value on top, index below
-          const showLabels = size <= 30;
-          return (
-            <div key={i} className={cls} style={{ height: `${(v / maxVal) * 100}%` }} data-v={v} data-i={i}>
-              {showLabels && <span className="bar-v">{v}</span>}
-              {showLabels && <span className="bar-i">{i}</span>}
-            </div>
-          );
-        })}
-      </div>
+      <SortDiagram
+        key={algoKey}
+        values={arr}
+        frame={frame}
+        duration={Math.round(Math.min(480, 850 / stepsPerSecond(speed)))}
+      />
 
       {/* step-synced Java trace for the annotated algorithms */}
       <JavaTracePanel
