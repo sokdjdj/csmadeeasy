@@ -15,20 +15,23 @@ const MODULES = [
   { id: 'dijkstra', name: 'Graph search', icon: '◇', blurb: 'Dijkstra, A*, BFS and DFS on three editable maps.' },
   { id: 'stack', name: 'Stack', icon: '▤', blurb: 'push and pop — last in, first out. Build your own operation sequence.' },
   { id: 'queue', name: 'Queue', icon: '⇉', blurb: 'offer and poll — first in, first out. Compare with the stack side by side.' },
-  { id: 'tree', name: 'Trees & Traversal', icon: '⑃', blurb: 'Build a binary search tree, then walk it in pre-, in- and post-order.' },
+  { id: 'tree', name: 'Tree traversal', icon: '⑃', blurb: 'Build a binary search tree, then walk it in pre-, in- and post-order.' },
   { id: 'treeops', name: 'BST, AVL and heap', icon: '△', blurb: 'Insert, search and delete.' },
-  { id: 'more', name: 'Applications', icon: '✦', blurb: 'Postfix, brackets, Fibonacci and growth.' },
+  { id: 'more', name: 'Applications and growth', icon: '✦', blurb: 'Postfix, brackets, Fibonacci and growth.' },
   { id: 'list', name: 'Linked list', icon: '⇢', blurb: 'Rewire pointers to insert and delete.' },
   { id: 'recursion', name: 'Recursion', icon: '↺', blurb: 'Watch the call stack grow to the base case and unwind — factorial(n).' },
-  { id: 'hash', name: 'Hash Table', icon: '#', blurb: 'Keys hash straight to buckets — watch collisions chain. The structure behind every database and cache.' },
-  { id: 'lru', name: 'LRU Cache', icon: '⟳', blurb: 'A fixed-capacity cache that keeps the recently used and evicts the stale — the pattern inside every real system.' },
+  { id: 'hash', name: 'Hash table', icon: '#', blurb: 'Keys hash straight to buckets — watch collisions chain. The structure behind every database and cache.' },
+  { id: 'lru', name: 'LRU cache', icon: '⟳', blurb: 'A fixed-capacity cache that keeps the recently used and evicts the stale — the pattern inside every real system.' },
 ];
 
+// categories and topics are listed in the order a student would learn them
 const GROUPS = [
-  ['Sorting and searching', ['sorting', 'searching']],
-  ['Graphs and trees', ['dijkstra', 'tree', 'treeops']],
-  ['Data structures and recursion', ['stack', 'queue', 'hash', 'list', 'lru', 'recursion', 'more']],
+  ['Sorting and searching', ['searching', 'sorting']],
+  ['Data structures', ['list', 'stack', 'queue', 'hash', 'lru']],
+  ['Trees and graphs', ['tree', 'treeops', 'dijkstra']],
+  ['Problem solving', ['recursion', 'more']],
 ];
+const byId = Object.fromEntries(MODULES.map((m) => [m.id, m]));
 
 export default function CodeLabPage() {
   // the open module lives in the link: #/codelab?lab=stack
@@ -41,37 +44,31 @@ export default function CodeLabPage() {
     setId(id);
   };
 
+  const topics = GROUPS.find(([, ids]) => ids.includes(moduleId))[1];
+
   return (
     <div className="codelab-page">
       <header className="page-head">
         <p className="eyebrow">Code Lab</p>
         <h2 className="section-title">See algorithms move</h2>
-        <p className="page-sub">
-          Beyond the syllabus, for intuition. Adjust the number of items, control the speed, slow it to a
-          crawl, and step through single iterations.
-        </p>
+        <p className="page-sub">Pick a topic, then play it or step through it.</p>
       </header>
 
-      {GROUPS.map(([title, ids]) => (
-        <nav key={title} aria-label={title}>
-          <h3 className="cl-group">{title}</h3>
-          <div className="cl-module-grid">
-        {MODULES.filter((m) => ids.includes(m.id)).map((m) => (
-          <button
-            key={m.id}
-            className={`cl-module${moduleId === m.id ? ' active' : ''}`}
-            onClick={() => setModuleId(m.id)}
-            aria-pressed={moduleId === m.id}
-          >
-            <span className="cl-module-icon" aria-hidden="true">{m.icon}</span>
-            <span className="cl-module-name">{m.name}</span>
-            <span className="cl-module-blurb">{m.blurb}</span>
-            {moduleId === m.id && <span className="sr-only"> (selected)</span>}
-          </button>
-        ))}
-          </div>
-        </nav>
-      ))}
+      <nav className="cl-picker" aria-label="Code Lab topics">
+        <div className="cl-cats">
+          {GROUPS.map(([title, ids]) => (
+            <button key={title} aria-pressed={ids === topics} className="cl-cat"
+              onClick={() => ids !== topics && setModuleId(ids[0])}>{title}</button>
+          ))}
+        </div>
+        <div className="cl-topics">
+          {topics.map((id) => (
+            <button key={id} aria-pressed={id === moduleId} className="cl-topic"
+              onClick={() => setModuleId(id)}>{byId[id].name}</button>
+          ))}
+        </div>
+        <p className="cl-about">{byId[moduleId].blurb}</p>
+      </nav>
 
       <div className="cl-stage">
         {moduleId === 'sorting' && <ArrayLab mode="sort" />}

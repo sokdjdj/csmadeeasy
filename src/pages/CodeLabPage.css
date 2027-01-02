@@ -1,40 +1,19 @@
 .codelab-page { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
 .codelab-page .page-sub, .codelab-page .algo-blurb { overflow-wrap: break-word; }
 
-.cl-module-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: var(--space-3);
-  /* phones: single column, never wider than the viewport */
-  min-width: 0;
-}
-@media (max-width: 560px) {
-  .cl-module-grid { grid-template-columns: 1fr; }
-  .codelab-page { min-width: 0; }
-}
-.cl-module {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;                 /* let the card shrink on phones */
-  overflow-wrap: anywhere;      /* long blurbs wrap instead of forcing width */
-  text-align: left;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: var(--space-4);
-  cursor: pointer;
-  font-family: var(--font-sans);
-  color: var(--text-primary);
-  transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
-}
-.cl-module:hover { border-color: var(--border-strong); background: var(--bg-raised); }
-.cl-module:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.cl-module.active { border-color: rgba(125, 211, 252, 0.45); background: var(--accent-subtle); }
-
-.cl-module-icon { font-size: var(--text-xl); }
-.cl-module-name { font-weight: 700; }
-.cl-module-blurb { font-size: var(--text-xs); color: var(--text-secondary); min-width: 0; overflow-wrap: anywhere; }
+/* two levels: category tabs, then the topics inside the chosen category */
+.cl-picker { border-bottom: 1px solid var(--border-subtle); padding-bottom: var(--space-3); min-width: 0; }
+.cl-cats, .cl-topics { display: flex; overflow-x: auto; scrollbar-width: none; }
+.cl-cats { gap: var(--space-5); border-bottom: 1px solid var(--border-subtle); }
+.cl-topics { gap: var(--space-2); padding: var(--space-3) 2px 2px; }
+.cl-cat, .cl-topic { flex: none; font: 600 var(--text-sm) var(--font-sans); color: var(--text-secondary); cursor: pointer; }
+.cl-cat { background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 2px; }
+.cl-cat[aria-pressed='true'] { color: var(--text-primary); border-bottom-color: #58c4dd; }
+.cl-topic { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 999px; padding: 6px 14px; }
+.cl-topic[aria-pressed='true'] { color: #0d1117; background: #58c4dd; border-color: #58c4dd; }
+.cl-cat:hover, .cl-topic[aria-pressed='false']:hover { color: var(--text-primary); }
+.cl-cat:focus-visible, .cl-topic:focus-visible { outline: 2px solid #58c4dd; outline-offset: -2px; }
+.cl-about { margin: var(--space-2) 0 0; font-size: var(--text-xs); color: var(--text-secondary); }
 
 .cl-coming { text-align: center; padding: var(--space-7); }
 .cl-coming-title {
@@ -55,11 +34,4 @@
   white-space: nowrap;
 }
 
-.cl-group { font-size: var(--text-sm); color: var(--text-secondary); margin: 0 0 var(--space-2); }
 
-/* compact picker: one row per group, so the lab stays near the top */
-.codelab-page { gap: var(--space-4); }
-.codelab-page .cl-module-grid { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.codelab-page .cl-module { flex-direction: row; align-items: center; gap: var(--space-2); padding: 8px 14px; }
-.codelab-page .cl-module-icon { font-size: var(--text-base); }
-.codelab-page .cl-module-blurb { display: none; }
