@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { dijkstraFrames, astarFrames } from '../codelab/algorithms.js';
 import { usePlayer } from '../codelab/usePlayer.js';
+import GraphDiagram from '../codelab/GraphDiagram.jsx';
 import AlgorithmGuide from './AlgorithmGuide.jsx';
 import StepList from './StepList.jsx';
 import './GraphLab.css';
@@ -8,7 +9,7 @@ import './GraphLab.css';
 // A real-life map: Malaysian cities. Node ids map to names; distances
 // are stylised road costs — plausible, not geographic.
 const CITY_NAMES = [
-  'KL', 'Seremban', 'Melaka', 'Kuantan', 'JB', 'Ipoh', 'Penang',
+  'JB', 'Melaka', 'Seremban', 'KL', 'Kuantan', 'Ipoh', 'Penang',
   'Kota Bharu', 'Kuching', 'KK', 'Alor Setar', 'Kuala Terengganu',
 ];
 
@@ -23,24 +24,24 @@ function citiesGraph() {
     kind: 'cities',
     nodes: [0, 1, 2, 3, 4, 5, 6],
     edges: [
-      { from: 0, to: 1, weight: 4 },
-      { from: 0, to: 2, weight: 3 },
-      { from: 1, to: 3, weight: 5 },
+      { from: 0, to: 1, weight: 3 },
+      { from: 0, to: 4, weight: 6 },
+      { from: 1, to: 2, weight: 2 },
       { from: 2, to: 3, weight: 2 },
-      { from: 2, to: 4, weight: 6 },
-      { from: 3, to: 4, weight: 2 },
-      { from: 3, to: 5, weight: 4 },
-      { from: 4, to: 6, weight: 3 },
-      { from: 5, to: 6, weight: 5 },
+      { from: 2, to: 4, weight: 5 },
+      { from: 3, to: 4, weight: 5 },
+      { from: 3, to: 5, weight: 3 },
+      { from: 4, to: 5, weight: 6 },
+      { from: 5, to: 6, weight: 3 },
     ],
     pos: {
-      0: { x: 10, y: 50 },
-      1: { x: 32, y: 22 },
-      2: { x: 32, y: 76 },
-      3: { x: 55, y: 48 },
-      4: { x: 78, y: 76 },
-      5: { x: 78, y: 22 },
-      6: { x: 95, y: 48 },
+      0: { x: 90, y: 86 },
+      1: { x: 64, y: 83 },
+      2: { x: 50, y: 69 },
+      3: { x: 37, y: 53 },
+      4: { x: 76, y: 34 },
+      5: { x: 24, y: 32 },
+      6: { x: 10, y: 13 },
     },
   };
 }
@@ -51,13 +52,12 @@ function mediumGraph() {
   // 4 rows x 3 cols grid, jittered, with ring + inner connectors
   const nodes = [];
   const pos = {};
-  const cols = 3, rows = 4;
+  const cols = 4, rows = 3;
   let id = 0;
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      const jitter = ((r * 7 + c * 13) % 5) - 2;
       nodes.push(id);
-      pos[id] = { x: 16 + c * 34 + jitter, y: 10 + r * 26 + (jitter + 2) };
+      pos[id] = { x: 10 + c * 24 + (r % 2) * 8, y: 18 + r * 32 };
       id++;
     }
   }
@@ -78,8 +78,7 @@ function mediumGraph() {
   // some diagonal expressways
   edges.push({ from: idx(0, 0), to: idx(1, 1), weight: 4 });
   edges.push({ from: idx(1, 1), to: idx(2, 2), weight: 5 });
-  edges.push({ from: idx(2, 0), to: idx(3, 1), weight: 3 });
-  edges.push({ from: idx(1, 2), to: idx(2, 1), weight: 4 });
+  edges.push({ from: idx(0, 2), to: idx(1, 3), weight: 3 });
   return { kind: 'medium', nodes, edges, pos };
 }
 
@@ -90,14 +89,14 @@ function largeGraph() {
   const pos = {};
   // deterministic scatter: a jittered lattice with a hole pattern that
   // leaves room between nodes, 6 rows x 5 cols = 30, jitter varies per node
-  const cols = 5, rows = 6;
+  const cols = 6, rows = 5;
   let id = 0;
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       const jx = ((id * 17) % 9) - 4;
       const jy = ((id * 11) % 7) - 3;
       nodes.push(id);
-      pos[id] = { x: 10 + c * 20 + jx, y: 12 + r * 15.5 + jy };
+      pos[id] = { x: 6 + c * 16 + (r % 2) * 7 + jx / 2, y: 10 + r * 20 + jy };
       id++;
     }
   }
@@ -293,7 +292,6 @@ export default function GraphLab() {
 
   const totalFrames = framesRef.current.length;
   const dense = mapKind === 'large';
-  const showLabels = mapKind !== 'large';
 
   // build the visit log: every frame whose note mentions settling/expanding,
   // up to the current step
@@ -381,41 +379,12 @@ export default function GraphLab() {
       </div>
 
       <div className={`graph-viz card${dense ? ' dense' : ''}`} aria-hidden="true">
-        <svg ref={svgRef} viewBox="0 0 100 62" className="graph-svg" onClick={addNode}>
-          {graph.edges.map((e, i) => {
-            const a = graph.pos[e.from];
-            const b = graph.pos[e.to];
-            if (!a || !b) return null;
-            const mx = (a.x + b.x) / 2;
-            const my = (a.y + b.y) / 2;
-            return (
-              <g key={i} onClick={(ev) => { ev.stopPropagation(); onNodeClick(e.from); onNodeClick(e.to); }}>
-                <line x1={a.x} y1={a.y * 0.62} x2={b.x} y2={b.y * 0.62} className={edgeCls(e)} />
-                {showLabels && (
-                  <text x={mx} y={my * 0.62 - 1.2} className="gedge-label" textAnchor="middle">{e.weight}</text>
-                )}
-              </g>
-            );
-          })}
-          {graph.nodes.map((id) => {
-            const p = graph.pos[id];
-            const d = f?.dist?.[id];
-            return (
-              <g key={id} className={nodeCls(id) + (selectedNode === id ? ' selected' : '')}
-                 onClick={(ev) => { ev.stopPropagation(); onNodeClick(id); }}>
-                <circle cx={p.x} cy={p.y * 0.62} r={dense ? 2.2 : 3.4} />
-                <text x={p.x} y={p.y * 0.62 + 1} className="gnode-label" textAnchor="middle">
-                  {name(id)}
-                </text>
-                {showLabels && (
-                  <text x={p.x} y={p.y * 0.62 - 4.6} className="gnode-dist" textAnchor="middle">
-                    {d == null ? '∞' : d}
-                  </text>
-                )}
-              </g>
-            );
-          })}
-        </svg>
+        <GraphDiagram
+          key={`${algo}-${mapKind}`}
+          graph={graph} frame={f} mapKind={mapKind} name={name}
+          nodeCls={nodeCls} edgeCls={edgeCls} selected={selectedNode}
+          onNode={onNodeClick} onCanvas={addNode} svgRef={svgRef}
+        />
         <div className="graph-legend">
           <span className="gl"><i className="sw source" />origin</span>
           <span className="gl"><i className="sw target" />destination</span>

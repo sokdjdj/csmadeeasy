@@ -593,7 +593,7 @@ export function* astarFrames(graph, sourceId, targetId) {
       const improved = g[other] == null || candidate < g[other];
       yield snap(
         improved
-          ? `Edge ${best}–${other}: g ${g[best]} + ${e.weight} = ${candidate}${g[other] != null ? ' beats ' + g[other] : ' is the first cost'} → update, f = ${candidate + h(other)}.`
+          ? `Edge ${best}–${other}: g ${g[best]} + ${e.weight} = ${candidate}${g[other] != null ? ' beats ' + g[other] : ' is the first cost'} → update, f = ${(candidate + h(other)).toFixed(1)}.`
           : `Edge ${best}–${other}: ${candidate} is no better than g=${g[other]} → skip.`,
         { from: best, to: other }
       );

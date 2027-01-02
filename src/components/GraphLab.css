@@ -17,17 +17,6 @@
 .graph-viz.dense .gnode circle,
 .graph-viz.dense .gedge { transition: none; }
 .graph-viz.dense .gnode-label { font-size: 2.2px; }
-.graph-svg {
-  /* aspect-ratio locks the 100:62 viewBox shape — circles stay circles.
-     The browser letterboxes (centers) instead of stretching. */
-  width: 100%;
-  aspect-ratio: 100 / 62;
-  max-height: 420px;
-  display: block;
-  margin: 0 auto;
-  cursor: crosshair;
-}
-
 .gedge.settled { stroke: #55557a; }
 .gedge.checking { stroke: var(--accent-strong); stroke-width: 0.8; }
 .gedge.relaxing { stroke: var(--signal-ok); stroke-width: 0.9; }
