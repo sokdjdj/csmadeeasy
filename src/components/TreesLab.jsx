@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { bstFrames, traversalFrames, recursionFrames } from '../codelab/algorithms.js';
 import { usePlayer } from '../codelab/usePlayer.js';
+import Transport from '../codelab/Transport.jsx';
 import AlgorithmGuide from './AlgorithmGuide.jsx';
 import StepList from './StepList.jsx';
 import './TreesLab.css';
@@ -198,6 +199,9 @@ export default function TreesLab({ mode }) {
         </div>
       )}
 
+      <Transport total={framesRef.current.length} current={stepIdx} playing={playing} onSeek={setStepIdx}
+        onPlay={handlePlay} onPause={stop} onStep={handleStep} onBack={handleBack} />
+
       <div className="viz-status">
         <p className="viz-note" role="status" aria-live="polite">
           {frame ? frame.note : 'Press Play — or Step through one frame at a time.'}
@@ -302,9 +306,9 @@ function drawNodes(node, pos, hl, visited, view) {
     const p = pos[n.id];
     const cls = `tnode${hl.has(n.id) ? ' hl' : ''}${visitedSet.has(n.value) ? ' seen' : ''}`;
     out.push(
-      <g key={n.id} className={cls}>
-        <circle cx={sx(p.x)} cy={sy(p.y)} r={r} />
-        <text x={sx(p.x)} y={sy(p.y) + 1.4} textAnchor="middle" className="tnode-label">{n.value}</text>
+      <g key={n.id} className={cls} style={{ transform: `translate(${sx(p.x)}px, ${sy(p.y)}px)` }}>
+        <circle r={r} />
+        <text y={1.4} textAnchor="middle" className="tnode-label">{n.value}</text>
       </g>
     );
     walk(n.left);
