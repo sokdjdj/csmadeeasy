@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { dijkstraFrames, astarFrames } from '../codelab/algorithms.js';
+import { dijkstraFrames, astarFrames, bfsFrames, dfsFrames } from '../codelab/algorithms.js';
 import { usePlayer } from '../codelab/usePlayer.js';
 import GraphDiagram from '../codelab/GraphDiagram.jsx';
+import Transport from '../codelab/Transport.jsx';
 import AlgorithmGuide from './AlgorithmGuide.jsx';
 import StepList from './StepList.jsx';
 import './GraphLab.css';
@@ -137,6 +138,48 @@ const MAP_PRESETS = [
 
 function defaultGraph() { return citiesGraph(); }
 
+const ALGOS = {
+  dijkstra: { name: 'Dijkstra', run: dijkstraFrames,
+    blurb: 'Settles the closest city first, then relaxes each road out of it.' },
+  astar: { name: 'A* Search', run: astarFrames,
+    blurb: 'Dijkstra with a sense of direction: expands the smallest f = g + h.',
+    explain: ['g is the cost travelled so far. h estimates the cost still to go, here from straight-line distance. A* always expands the city with the smallest g + h.',
+      'The route is optimal as long as h never overestimates. With h = 0, A* behaves exactly like Dijkstra.'],
+    code: `open.add(source);
+while (!open.isEmpty()) {
+    int best = open.poll();          // smallest g + h
+    if (best == target) break;
+    closed[best] = true;
+    for (Road r : roads[best]) {
+        int cost = g[best] + r.weight;
+        if (!closed[r.to] && cost < g[r.to]) {
+            g[r.to] = cost;
+            via[r.to] = best;
+            open.remove(r.to);       // re-insert with new priority
+            open.add(r.to);
+        }
+    }
+}` },
+  bfs: { name: 'BFS', run: bfsFrames,
+    blurb: 'Explores level by level with a queue. Fewest roads, ignoring costs.',
+    explain: ['A queue serves cities in the order they were discovered, so every city one road away is visited before any city two roads away.'],
+    code: `Queue<Integer> q = new ArrayDeque<>();
+q.offer(source); seen[source] = true;
+while (!q.isEmpty()) {
+    int city = q.poll();             // oldest first
+    for (int next : roads[city])
+        if (!seen[next]) { seen[next] = true; q.offer(next); }
+}` },
+  dfs: { name: 'DFS', run: dfsFrames,
+    blurb: 'Follows one road as deep as it goes, then backtracks. Not a shortest path.',
+    explain: ['Swap the queue for a stack and the newest discovery is explored first, so the search dives before it widens.'],
+    code: `void dfs(int city) {                 // the call stack is the stack
+    seen[city] = true;
+    for (int next : roads[city])
+        if (!seen[next]) dfs(next);
+}` },
+};
+
 export default function GraphLab() {
   const [algo, setAlgo] = useState('dijkstra');
   const [mapKind, setMapKind] = useState('cities');
@@ -166,9 +209,7 @@ export default function GraphLab() {
   }, [stepIdx]);
 
   function buildFrames() {
-    const gen = algo === 'astar'
-      ? astarFrames(graph, source, target)
-      : dijkstraFrames(graph, source, target);
+    const gen = ALGOS[algo].run(graph, source, target);
     return Array.from(gen);
   }
 
@@ -310,27 +351,14 @@ export default function GraphLab() {
   return (
     <div className="graph-lab">
       <div className="algo-tabs" role="tablist" aria-label="Pathfinding algorithm">
-        <button
-          role="tab"
-          aria-selected={algo === 'dijkstra'}
-          className={`algo-tab${algo === 'dijkstra' ? ' active' : ''}`}
-          onClick={() => { clearFrames(); setAlgo('dijkstra'); }}
-        >
-          Dijkstra
-        </button>
-        <button
-          role="tab"
-          aria-selected={algo === 'astar'}
-          className={`algo-tab${algo === 'astar' ? ' active' : ''}`}
-          onClick={() => { clearFrames(); setAlgo('astar'); }}
-        >
-          A* Search
-        </button>
+        {Object.entries(ALGOS).map(([id, a]) => (
+          <button key={id} role="tab" aria-selected={algo === id}
+            className={`algo-tab${algo === id ? ' active' : ''}`}
+            onClick={() => { clearFrames(); setAlgo(id); }}>{a.name}</button>
+        ))}
       </div>
       <p className="algo-blurb">
-        {algo === 'dijkstra'
-          ? <><strong>Dijkstra's shortest path.</strong> Cities settle one at a time — always the one with the smallest known distance — and each settlement <em>relaxes</em> its roads: if travelling through this city is cheaper, the neighbour's distance improves.</>
-          : <><strong>A* search.</strong> Like Dijkstra, but the OPEN set is ordered by f = g + h — cost so far plus a heuristic estimate of the remaining distance — so cities that seem to lead toward the target expand first.</>}
+        {ALGOS[algo].blurb}
         {' '}Click two cities to build a road (click it again to cycle its cost); click empty space to add a city.
       </p>
 
@@ -393,6 +421,9 @@ export default function GraphLab() {
           <span className="gl"><i className="sw path" />shortest route</span>
         </div>
       </div>
+
+      <Transport total={framesRef.current.length} current={stepIdx} playing={playing}
+        onSeek={setStepIdx} onPlay={handlePlay} onPause={stop} onStep={handleStep} onBack={handleBack} />
 
       <div className="viz-status">
         <p className="viz-note" role="status" aria-live="polite">
@@ -470,7 +501,7 @@ export default function GraphLab() {
         />
       )}
 
-      <AlgorithmGuide
+      {algo === 'dijkstra' ? <AlgorithmGuide
         title="How Dijkstra works — the ideas and the code"
         explain={[
           'Dijkstra explores a map in order of how close each city is: it always settles the discovered city with the smallest tentative distance, marks that distance as final, then relaxes every road out of it — offering each neighbour a route through the settled city and updating it if that route is cheaper. Once the destination settles, its distance is provably optimal.',
@@ -507,7 +538,10 @@ export default function GraphLab() {
     }
     return dist;                      // (via[] rebuilds the route)
 }`}
-      />
+      /> : (
+        <AlgorithmGuide title={`How ${ALGOS[algo].name} works`} explain={ALGOS[algo].explain}
+          code={ALGOS[algo].code} caption={`${algo}.java`} />
+      )}
     </div>
   );
 }

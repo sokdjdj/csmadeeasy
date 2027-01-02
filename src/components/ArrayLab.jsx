@@ -7,6 +7,7 @@ import {
 } from '../codelab/algorithms.js';
 import SortDiagram from '../codelab/SortDiagram.jsx';
 import { usePlayer, stepsPerSecond } from '../codelab/usePlayer.js';
+import Transport from '../codelab/Transport.jsx';
 import AlgorithmGuide from './AlgorithmGuide.jsx';
 import JavaTracePanel from './JavaTracePanel.jsx';
 
@@ -254,6 +255,30 @@ export default function ArrayLab({ mode }) {
   const framesRef = useRef([]);
 
   const algoKey = `${mode}-${algoId}`;
+  const [custom, setCustom] = useState('');
+
+  function useValues(values) {
+    stop();
+    framesRef.current = [];
+    setFrame(null);
+    setStepIdx(0);
+    const next = mode === 'search' && algoId === 'binary' ? [...values].sort((x, y) => x - y) : values;
+    setData(next);
+    if (mode === 'search') setTarget(next[next.length >> 1]);
+  }
+
+  function applyCustom() {
+    const values = custom.split(/[\s,]+/).filter(Boolean).map(Number)
+      .filter((v) => Number.isInteger(v) && v > 0 && v <= 999).slice(0, 120);
+    if (values.length >= 2) useValues(values);
+  }
+
+  const PRESETS = {
+    Random: () => randomArray(size),
+    Sorted: () => randomArray(size).sort((x, y) => x - y),
+    Reversed: () => randomArray(size).sort((x, y) => y - x),
+    'Many duplicates': () => randomArray(size).map((v) => 20 * Math.ceil(v / 33)),
+  };
 
   const rebuildData = useCallback((n) => {
     const d = mode === 'search'
@@ -352,7 +377,13 @@ export default function ArrayLab({ mode }) {
     if (mode === 'search') setData(randomSorted(size));
     else setData(randomArray(size));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [size, algoKey]);
+  }, [size, mode]);
+
+  // switching algorithm keeps the same input, so runs can be compared
+  useEffect(() => {
+    useValues(data);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [algoKey]);
 
   const arr = frame ? frame.array : data;
 
@@ -424,12 +455,24 @@ export default function ArrayLab({ mode }) {
         </div>
       </div>
 
+      <div className="algo-tabs">
+        {Object.entries(PRESETS).map(([label, make]) => (
+          <button key={label} className="algo-tab" disabled={playing} onClick={() => useValues(make())}>{label}</button>
+        ))}
+        <input className="algo-tab" value={custom} disabled={playing} placeholder="Your numbers: 5, 2, 9 (Enter)"
+          aria-label="Custom array, press Enter to apply" onChange={(e) => setCustom(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && applyCustom()} />
+      </div>
+
       <SortDiagram
         key={algoKey}
         values={arr}
         frame={frame}
         duration={Math.round(Math.min(480, 850 / stepsPerSecond(speed)))}
       />
+
+      <Transport total={framesRef.current.length} current={stepIdx} playing={playing}
+        onSeek={setStepIdx} onPlay={handlePlay} onPause={stop} onStep={handleStep} onBack={handleBack} />
 
       {/* step-synced Java trace for the annotated algorithms */}
       <JavaTracePanel

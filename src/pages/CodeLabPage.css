@@ -54,3 +54,12 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+.cl-group { font-size: var(--text-sm); color: var(--text-secondary); margin: 0 0 var(--space-2); }
+
+/* compact picker: one row per group, so the lab stays near the top */
+.codelab-page { gap: var(--space-4); }
+.codelab-page .cl-module-grid { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.codelab-page .cl-module { flex-direction: row; align-items: center; gap: var(--space-2); padding: 8px 14px; }
+.codelab-page .cl-module-icon { font-size: var(--text-base); }
+.codelab-page .cl-module-blurb { display: none; }
