@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { bstOp, heapOp } from './treeOps.js';
+import { bstOp, heapOp, avlOp } from './treeOps.js';
 import { usePlayer } from './usePlayer.js';
 import Transport from './Transport.jsx';
 import './graph.css';
+
+const OPS = { bst: bstOp, avl: avlOp, heap: heapOp };
 
 const run = (gen) => {
   const frames = [];
@@ -37,21 +39,21 @@ export default function TreeOpsLab() {
   const [kind, setKind] = useState('bst');
   const [value, setValue] = useState(45);
   const [frames, setFrames] = useState([]);
-  const state = useRef({ bst: build(bstOp, null), heap: build(heapOp, []) });
+  const state = useRef({ bst: build(bstOp, null), avl: build(avlOp, null), heap: build(heapOp, []) });
   const framesRef = useRef(frames);
   framesRef.current = frames;
   const { playing, stepIdx, setStepIdx, play, step, stepBack, stop } = usePlayer({
     framesRef, render: () => {}, getSpeed: () => 3,
   });
 
-  const idle = kind === 'bst' ? { root: state.current.bst, hl: [] } : { heap: state.current.heap, hl: [] };
+  const idle = kind === 'heap' ? { heap: state.current.heap, hl: [] } : { root: state.current[kind], hl: [] };
   const frame = frames[Math.min(stepIdx, frames.length - 1)] || idle;
 
   function apply(op) {
     stop();
     const v = Math.min(99, Math.max(1, Math.round(value) || 1));
     if (op === 'insert' && kind === 'heap' && state.current.heap.length >= 31) return;
-    const [next, result] = run((kind === 'bst' ? bstOp : heapOp)(state.current[kind], op, v));
+    const [next, result] = run(OPS[kind](state.current[kind], op, v));
     state.current[kind] = result;
     framesRef.current = next;
     setFrames(next);
@@ -64,12 +66,12 @@ export default function TreeOpsLab() {
   const nodes = layout(frame);
   const at = new Map(nodes.map((n) => [n.key, n]));
   const height = Math.max(62, ...nodes.map((n) => n.y + 7));
-  const ops = kind === 'bst' ? ['insert', 'search', 'delete'] : ['insert', 'remove max'];
+  const ops = kind !== 'heap' ? ['insert', 'search', 'delete'] : ['insert', 'remove max'];
 
   return (
     <div className="array-lab">
       <div className="algo-tabs">
-        {[['bst', 'Binary search tree'], ['heap', 'Max-heap']].map(([id, label]) => (
+        {[['bst', 'Binary search tree'], ['avl', 'AVL tree'], ['heap', 'Max-heap']].map(([id, label]) => (
           <button key={id} className={`algo-tab${kind === id ? ' active' : ''}`}
             onClick={() => { stop(); setFrames([]); setStepIdx(0); setKind(id); }}>{label}</button>
         ))}

@@ -77,3 +77,40 @@ export function* heapOp(start, op, v) {
   yield show('Done');
   return a;
 }
+
+// AVL: a normal BST insert or delete, then rotate until every node is balanced
+const height = (n) => (n ? 1 + Math.max(height(n.left), height(n.right)) : 0);
+const lean = (n) => height(n.left) - height(n.right);
+const rotate = (n, side) => { // side 'right' lifts the left child
+  const other = side === 'right' ? 'left' : 'right';
+  const up = n[other];
+  n[other] = up[side];
+  up[side] = n;
+  return up;
+};
+function deepestUnbalanced(n, parent = null, key = null) {
+  if (!n) return null;
+  return deepestUnbalanced(n.left, n, 'left') || deepestUnbalanced(n.right, n, 'right')
+    || (Math.abs(lean(n)) > 1 ? { n, parent, key } : null);
+}
+
+export function* avlOp(start, op, v) {
+  let root = yield* bstOp(start, op, v);
+  const show = (note, ...hl) => ({ root: copy(root), hl, note });
+  for (let bad = deepestUnbalanced(root); bad; bad = deepestUnbalanced(root)) {
+    const { n, parent, key } = bad;
+    const side = lean(n) > 0 ? 'left' : 'right';
+    const to = side === 'left' ? 'right' : 'left';
+    const child = n[side];
+    yield show(`${n.v} is ${side}-heavy by 2`, n.id);
+    if (side === 'left' ? lean(child) < 0 : lean(child) > 0) {
+      n[side] = rotate(child, side);
+      yield show(`Zig-zag: first rotate ${child.v} ${side}`, n[side].id);
+    }
+    const up = rotate(n, to);
+    if (parent) parent[key] = up;
+    else root = up;
+    yield show(`Rotate ${n.v} ${to}: ${up.v} moves up`, up.id);
+  }
+  return root;
+}
