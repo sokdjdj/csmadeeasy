@@ -47,3 +47,11 @@ test('BST and heap operations keep their invariants', async () => {
     assert.ok(heap.every((x, i) => !i || heap[(i - 1) >> 1] >= x));
   }
 });
+
+test('postfix, brackets and Fibonacci give the right answers', async () => {
+  const m = await import('../src/codelab/moreOps.js');
+  assert.equal(m.postfixFrames('5 3 + 2 *').at(-1).note, 'Result: 16');
+  assert.equal(m.bracketFrames('{[()]}').at(-1).note, 'Balanced');
+  assert.match(m.bracketFrames('(]').at(-1).note, /not balanced/);
+  for (const memo of [false, true]) assert.match(m.fibFrames('6', memo).at(-1).note, /returns 8/);
+});

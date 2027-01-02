@@ -64,3 +64,14 @@
 .cl-stage .gedge.relaxing { stroke-dasharray: 2 1.2; animation: edge-flow 700ms linear infinite; }
 @keyframes edge-flow { to { stroke-dashoffset: -3.2; } }
 @media (prefers-reduced-motion: reduce) { .cl-stage .gedge.relaxing { animation: none; } }
+
+.cl-stage .tnode { transition: transform 450ms var(--ease-out); animation: node-in 320ms var(--ease-out); }
+.cl-stage .tedge { animation: edge-in 500ms var(--ease-out); }
+@keyframes node-in { from { opacity: 0; } }
+@keyframes edge-in { from { stroke-dasharray: 100; stroke-dashoffset: 100; } to { stroke-dasharray: 100; stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .cl-stage .tnode, .cl-stage .tedge { transition: none; animation: none; } }
+
+/* opaque fills, so edges do not show through highlighted nodes */
+.cl-stage .tnode.hl circle { fill: #173845; }
+.cl-stage .tnode.seen circle { fill: #1f3a2a; }
+.cl-stage .tnode.hl.seen circle { stroke: var(--accent); }

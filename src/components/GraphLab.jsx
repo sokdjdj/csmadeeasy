@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { dijkstraFrames, astarFrames, bfsFrames, dfsFrames } from '../codelab/algorithms.js';
 import { usePlayer } from '../codelab/usePlayer.js';
 import GraphDiagram from '../codelab/GraphDiagram.jsx';
+import Compare from '../codelab/Compare.jsx';
 import Transport from '../codelab/Transport.jsx';
 import AlgorithmGuide from './AlgorithmGuide.jsx';
 import StepList from './StepList.jsx';
@@ -191,6 +192,8 @@ export default function GraphLab() {
   const [selectedNode, setSelectedNode] = useState(null);
   const [showTable, setShowTable] = useState(true);
   const framesRef = useRef([]);
+  const [compare, setCompare] = useState(false);
+  const [road, setRoad] = useState({ a: 0, b: 1, w: 4 });
   const svgRef = useRef(null);
 
   const map = MAP_PRESETS.find((m) => m.id === mapKind) || MAP_PRESETS[0];
@@ -280,6 +283,23 @@ export default function GraphLab() {
     const y = ((evt.clientY - rect.top) / rect.height) * 100;
     const id = Math.max(...graph.nodes, -1) + 1;
     setGraph((g) => ({ ...g, nodes: [...g.nodes, id], pos: { ...g.pos, [id]: { x, y } } }));
+    clearFrames();
+  }
+
+  // keyboard-friendly editing: the same changes a mouse can make
+  function saveRoad() {
+    const { a, b, w } = road;
+    if (playing || a === b || !graph.pos[a] || !graph.pos[b] || !(w > 0)) return;
+    const same = (e) => (e.from === a && e.to === b) || (e.from === b && e.to === a);
+    setGraph((g) => ({ ...g, edges: [...g.edges.filter((e) => !same(e)), { from: a, to: b, weight: w }] }));
+    clearFrames();
+  }
+
+  function addCity() {
+    if (playing) return;
+    const id = Math.max(...graph.nodes) + 1;
+    const pos = { x: 8 + ((id * 29) % 84), y: 10 + ((id * 47) % 80) };
+    setGraph((g) => ({ ...g, nodes: [...g.nodes, id], pos: { ...g.pos, [id]: pos } }));
     clearFrames();
   }
 
@@ -405,6 +425,22 @@ export default function GraphLab() {
           <button className="btn btn-ghost" onClick={removeLastNode}>− City</button>
         </div>
       </div>
+
+      <div className="algo-tabs">
+        {['a', 'b'].map((k) => (
+          <select key={k} className="algo-tab" aria-label={`Road end ${k}`} value={road[k]}
+            onChange={(e) => setRoad({ ...road, [k]: Number(e.target.value) })}>
+            {graph.nodes.map((n) => <option key={n} value={n}>{name(n)}</option>)}
+          </select>
+        ))}
+        <input className="algo-tab" type="number" min={1} aria-label="Road cost" value={road.w}
+          onChange={(e) => setRoad({ ...road, w: Number(e.target.value) })} />
+        <button className="algo-tab" onClick={saveRoad}>Save road</button>
+        <button className="algo-tab" onClick={addCity}>Add city</button>
+        <button className={`algo-tab${compare ? ' active' : ''}`} aria-pressed={compare}
+          onClick={() => { stop(); setCompare(!compare); }}>Compare Dijkstra and A*</button>
+      </div>
+      {compare && <Compare graph={graph} source={source} target={target} mapKind={mapKind} name={name} />}
 
       <div className={`graph-viz card${dense ? ' dense' : ''}`} aria-hidden="true">
         <GraphDiagram

@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { hashFrames, lruFrames } from '../codelab/algorithms.js';
 import { usePlayer } from '../codelab/usePlayer.js';
+import Transport from '../codelab/Transport.jsx';
+import { useFlip } from '../codelab/useFlip.js';
 import AlgorithmGuide from './AlgorithmGuide.jsx';
 import StepList from './StepList.jsx';
 import './ExtrasLab.css';
@@ -28,6 +30,7 @@ export default function ExtrasLab({ mode }) {
   const [frame, setFrame] = useState(null);
   const [input, setInput] = useState({ key: 8, value: 80 });
   const framesRef = useRef([]);
+  const flipRef = useFlip();
 
   const render = useCallback(() => {}, []);
   const { playing, stepIdx, setStepIdx, play, step, stepBack, stop } = usePlayer({
@@ -138,7 +141,7 @@ export default function ExtrasLab({ mode }) {
 
       <div className="extras-viz card" aria-hidden="true">
         {isHash ? (
-          <div className="hash-rows">
+          <div ref={flipRef} className="hash-rows">
             {(f?.buckets || Array.from({ length: size }, () => [])).map((chain, b) => {
               const active = f && f.hashCol === b;
               return (
@@ -147,7 +150,7 @@ export default function ExtrasLab({ mode }) {
                   <span className="hash-arrow">→</span>
                   {chain.length === 0 && <span className="hash-empty">∅</span>}
                   {chain.map((e, i) => (
-                    <span key={e.key} className={`hash-cell${active && f.keyCol === e.key ? ' key' : ''}`}>
+                    <span key={e.key} data-flip={e.key} className={`hash-cell${active && f.keyCol === e.key ? ' key' : ''}`}>
                       {e.key}:{e.value}
                       {i < chain.length - 1 && <span className="hash-next">→</span>}
                     </span>
@@ -159,9 +162,9 @@ export default function ExtrasLab({ mode }) {
         ) : (
           <div className="lru-wrap">
             <p className="lru-ends"><span className="lru-tag mru">most recent</span><span className="lru-tag lruv">least recent (evicted next)</span></p>
-            <div className="lru-row">
+            <div ref={flipRef} className="lru-row">
               {(f?.entries || []).map((e, i) => (
-                <div key={e.key} className={`lru-cell${i === 0 ? ' front' : ''}${f?.hit === true && i === 0 ? ' hit' : ''}`}>
+                <div key={e.key} data-flip={e.key} className={`lru-cell${i === 0 ? ' front' : ''}${f?.hit === true && i === 0 ? ' hit' : ''}`}>
                   <span className="lru-key">{e.key}</span>
                   <span className="lru-value">{e.value}</span>
                 </div>
@@ -176,6 +179,9 @@ export default function ExtrasLab({ mode }) {
           </div>
         )}
       </div>
+
+      <Transport total={framesRef.current.length} current={stepIdx} playing={playing} onSeek={setStepIdx}
+        onPlay={handlePlay} onPause={stop} onStep={handleStep} onBack={handleBack} />
 
       <div className="viz-status">
         <p className="viz-note" role="status" aria-live="polite">

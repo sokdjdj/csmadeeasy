@@ -465,6 +465,12 @@ export default function ArrayLab({ mode }) {
           onKeyDown={(e) => e.key === 'Enter' && applyCustom()} />
       </div>
 
+      <p className="algo-blurb">
+        Challenge: {mode === 'sort'
+          ? `find an input that makes ${algo.name} do the most comparisons, then the fewest.`
+          : 'find a target that takes the most checks. Can one input beat it?'}
+      </p>
+
       <SortDiagram
         key={algoKey}
         values={arr}

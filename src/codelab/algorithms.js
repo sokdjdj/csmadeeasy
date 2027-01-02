@@ -551,6 +551,7 @@ export function* astarFrames(graph, sourceId, targetId) {
   f[sourceId] = h(sourceId);
 
   const snap = (note, currentEdge) => ({
+    f: { ...f },
     dist: { ...g },           // reuse the graph renderer's dist labels
     prev: { ...prev },          // live predecessor map -> the Via column
     visited: [...closed],

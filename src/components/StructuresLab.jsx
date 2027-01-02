@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { stackFrames2, queueFrames2 } from '../codelab/algorithms.js';
 import { usePlayer } from '../codelab/usePlayer.js';
+import Transport from '../codelab/Transport.jsx';
+import { useFlip } from '../codelab/useFlip.js';
 import AlgorithmGuide from './AlgorithmGuide.jsx';
 import StepList from './StepList.jsx';
 import './StructuresLab.css';
@@ -13,11 +15,14 @@ const DEMO_OPS = [
 export default function StructuresLab({ mode }) {
   // mode: 'stack' | 'queue'
   const isStack = mode === 'stack';
-  const [ops, setOps] = useState(DEMO_OPS);
+  // the demo is written as push/pop; a queue calls these offer/poll
+  const [ops, setOps] = useState(() => (isStack ? DEMO_OPS
+    : DEMO_OPS.map((o) => ({ ...o, type: o.type === 'push' ? 'offer' : 'poll' }))));
   const [frame, setFrame] = useState(null);
   const [speed, setSpeed] = useState(4);
   const [pushValue, setPushValue] = useState(9);
   const framesRef = useRef([]);
+  const flipRef = useFlip();
 
   const verb = {
     add: isStack ? 'push' : 'offer',
@@ -145,7 +150,7 @@ export default function StructuresLab({ mode }) {
         </div>
       </div>
 
-      <div className="struct-viz card" aria-hidden="true">
+      <div ref={flipRef} className="struct-viz card" aria-hidden="true">
         {items.length === 0 && (
           <p className="struct-empty">
             {hasOps
@@ -167,13 +172,16 @@ export default function StructuresLab({ mode }) {
           <div className="queue-row">
             <span className="queue-end front">front →</span>
             {items.map((v, i) => (
-              <div key={i} className={`struct-cell${i === 0 ? ' leaving' : ''}`}>{v}</div>
+              <div key={`${v}-${items.slice(i).filter((x) => x === v).length}`} data-flip={`${v}-${items.slice(i).filter((x) => x === v).length}`} className={`struct-cell${i === 0 ? ' leaving' : ''}`}>{v}</div>
             ))}
             {items.length === 0 && hasOps && <span className="queue-gap"> </span>}
             <span className="queue-end back">← back</span>
           </div>
         )}
       </div>
+
+      <Transport total={framesRef.current.length} current={stepIdx} playing={playing} onSeek={setStepIdx}
+        onPlay={hasOps ? handlePlay : undefined} onPause={stop} onStep={hasOps ? handleStep : undefined} onBack={hasOps ? handleBack : undefined} />
 
       <div className="viz-status">
         <p className="viz-note" role="status" aria-live="polite">
