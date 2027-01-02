@@ -55,3 +55,29 @@ test('postfix, brackets and Fibonacci give the right answers', async () => {
   assert.match(m.bracketFrames('(]').at(-1).note, /not balanced/);
   for (const memo of [false, true]) assert.match(m.fibFrames('6', memo).at(-1).note, /returns 8/);
 });
+
+test('AVL stays balanced and sorted; linked list matches an array', async () => {
+  const { avlOp } = await import('../src/codelab/treeOps.js');
+  const { listOp } = await import('../src/codelab/listOps.js');
+  const apply = (gen) => { let r = gen.next(); while (!r.done) r = gen.next(); return r.value; };
+  const h = (n) => {
+    if (!n) return 0;
+    const l = h(n.left), r = h(n.right);
+    assert.ok(Math.abs(l - r) <= 1, 'unbalanced');
+    return 1 + Math.max(l, r);
+  };
+  const inorder = (n) => (n ? [...inorder(n.left), n.v, ...inorder(n.right)] : []);
+  let tree = null, list = [];
+  const set = new Set(), arr = [];
+  for (let t = 0; t < 2000; t++) {
+    const v = 1 + rand(40), at = rand(8), op = rand(5) < 3 ? 'insert' : 'delete';
+    tree = apply(avlOp(tree, op, v));
+    set[op === 'insert' ? 'add' : 'delete'](v);
+    h(tree);
+    assert.deepEqual(inorder(tree), [...set].sort((a, b) => a - b));
+    list = apply(listOp(list, op, v, at, t));
+    if (op === 'insert') arr.splice(Math.min(at, arr.length), 0, v);
+    else if (arr.includes(v)) arr.splice(arr.indexOf(v), 1);
+    assert.deepEqual(list.map((n) => n.v), arr);
+  }
+});

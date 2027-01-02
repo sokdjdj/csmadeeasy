@@ -3,6 +3,8 @@ import { dijkstraFrames, astarFrames, bfsFrames, dfsFrames } from '../codelab/al
 import { usePlayer } from '../codelab/usePlayer.js';
 import GraphDiagram from '../codelab/GraphDiagram.jsx';
 import Compare from '../codelab/Compare.jsx';
+import JavaTracePanel from './JavaTracePanel.jsx';
+import { traceLine } from '../codelab/trace.js';
 import Transport from '../codelab/Transport.jsx';
 import AlgorithmGuide from './AlgorithmGuide.jsx';
 import StepList from './StepList.jsx';
@@ -139,8 +141,40 @@ const MAP_PRESETS = [
 
 function defaultGraph() { return citiesGraph(); }
 
+const DIJKSTRA_CODE = `public static int[] dijkstra(int[][] roads, int n, int source) {
+    int[] dist = new int[n];          // best cost to each city
+    int[] via = new int[n];           // predecessor on the best route
+    boolean[] settled = new boolean[n];
+    java.util.Arrays.fill(dist, Integer.MAX_VALUE);
+    dist[source] = 0;
+
+    for (int round = 0; round < n; round++) {
+        // pick the unsettled city with the smallest distance
+        int best = -1;
+        for (int c = 0; c < n; c++) {
+            if (!settled[c] && dist[c] < Integer.MAX_VALUE
+                    && (best == -1 || dist[c] < dist[best])) {
+                best = c;
+            }
+        }
+        if (best == -1) break;        // remaining cities unreachable
+        settled[best] = true;
+
+        // relax every road out of it
+        for (int to = 0; to < n; to++) {
+            if (roads[best][to] == 0 || settled[to]) continue;
+            int candidate = dist[best] + roads[best][to];
+            if (candidate < dist[to]) {
+                dist[to] = candidate;
+                via[to] = best;
+            }
+        }
+    }
+    return dist;                      // (via[] rebuilds the route)
+}`;
+
 const ALGOS = {
-  dijkstra: { name: 'Dijkstra', run: dijkstraFrames,
+  dijkstra: { name: 'Dijkstra', run: dijkstraFrames, code: DIJKSTRA_CODE,
     blurb: 'Settles the closest city first, then relaxes each road out of it.' },
   astar: { name: 'A* Search', run: astarFrames,
     blurb: 'Dijkstra with a sense of direction: expands the smallest f = g + h.',
@@ -461,6 +495,9 @@ export default function GraphLab() {
       <Transport total={framesRef.current.length} current={stepIdx} playing={playing}
         onSeek={setStepIdx} onPlay={handlePlay} onPause={stop} onStep={handleStep} onBack={handleBack} />
 
+      <JavaTracePanel code={ALGOS[algo].code} caption={`${algo}.java`}
+        frame={f && { javaLine: traceLine(algo, ALGOS[algo].code, f.note) }} />
+
       <div className="viz-status">
         <p className="viz-note" role="status" aria-live="polite">
           {f ? f.note : 'Press Play — or Step through each settlement and relaxation.'}
@@ -543,37 +580,7 @@ export default function GraphLab() {
           'Dijkstra explores a map in order of how close each city is: it always settles the discovered city with the smallest tentative distance, marks that distance as final, then relaxes every road out of it — offering each neighbour a route through the settled city and updating it if that route is cheaper. Once the destination settles, its distance is provably optimal.',
           'The distance table above mirrors the algorithm\'s bookkeeping: distance = best cost found so far, via = the city that produced it, status = undiscovered → discovered → settled. The visit log records the settlements in the order they happen — that ordering, always smallest-distance-first, is the entire algorithm.',
         ]}
-        code={`public static int[] dijkstra(int[][] roads, int n, int source) {
-    int[] dist = new int[n];          // best cost to each city
-    int[] via = new int[n];           // predecessor on the best route
-    boolean[] settled = new boolean[n];
-    java.util.Arrays.fill(dist, Integer.MAX_VALUE);
-    dist[source] = 0;
-
-    for (int round = 0; round < n; round++) {
-        // pick the unsettled city with the smallest distance
-        int best = -1;
-        for (int c = 0; c < n; c++) {
-            if (!settled[c] && dist[c] < Integer.MAX_VALUE
-                    && (best == -1 || dist[c] < dist[best])) {
-                best = c;
-            }
-        }
-        if (best == -1) break;        // remaining cities unreachable
-        settled[best] = true;
-
-        // relax every road out of it
-        for (int to = 0; to < n; to++) {
-            if (roads[best][to] == 0 || settled[to]) continue;
-            int candidate = dist[best] + roads[best][to];
-            if (candidate < dist[to]) {
-                dist[to] = candidate;
-                via[to] = best;
-            }
-        }
-    }
-    return dist;                      // (via[] rebuilds the route)
-}`}
+        code={DIJKSTRA_CODE}
       /> : (
         <AlgorithmGuide title={`How ${ALGOS[algo].name} works`} explain={ALGOS[algo].explain}
           code={ALGOS[algo].code} caption={`${algo}.java`} />
