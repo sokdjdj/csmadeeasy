@@ -91,63 +91,6 @@
 
 .lab-buttons { display: flex; gap: var(--space-2); margin-left: auto; }
 
-/* ---- Bars ---- */
-.viz {
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 260px;
-  padding: var(--space-5);
-  overflow-x: auto;
-}
-.viz::-webkit-scrollbar { height: 8px; }
-.viz::-webkit-scrollbar-thumb { background: var(--bg-hover); border-radius: 4px; }
-
-.bar {
-  flex: 1;
-  min-width: 8px;
-  background: #3a3a52;
-  border-radius: 4px 4px 0 0;
-  position: relative;
-  /* smooth-motion core: height tweens ~120ms, colour a touch faster */
-  transition: height 120ms cubic-bezier(0.33, 1, 0.68, 1),
-              background-color 90ms linear,
-              transform 90ms var(--ease-out);
-}
-.bar.active {
-  background: var(--accent-strong);
-  transform: translateY(-3px);
-}
-
-/* honour reduced motion: no tween, no lift */
-@media (prefers-reduced-motion: reduce) {
-  .bar { transition: none; }
-  .bar.active { transform: none; }
-}
-/* value/index labels: real elements (cheaper than ::before/::after at scale),
-   hidden entirely above 30 items where they would not fit anyway */
-.bar-v, .bar-i {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--text-tertiary);
-  pointer-events: none;
-}
-.bar-v { top: -17px; }
-.bar-i { bottom: -15px; font-size: 9px; }
-
-/* dense mode (>60 bars): no tween — 120 concurrent transitions per frame
-   cost more than the visual benefit; direct colour/height updates instead */
-.viz.dense .bar { transition: none; }
-.viz.dense { gap: 2px; }
-.viz.dense .bar { border-radius: 2px 2px 0 0; }
-.bar.in-range { background: #55557a; }
-.bar.pivot    { background: var(--signal-caution); }
-.bar.found    { background: var(--signal-ok); }
-.bar.sorted   { background: var(--signal-ok); opacity: 0.78; }
-
 .viz-status {
   display: flex;
   align-items: baseline;
@@ -166,5 +109,4 @@
 
 @media (max-width: 640px) {
   .lab-buttons { margin-left: 0; }
-  .viz { height: 200px; }
 }

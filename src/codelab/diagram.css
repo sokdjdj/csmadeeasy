@@ -1,0 +1,66 @@
+/* 3Blue1Brown-inspired palette, scoped to the Code Lab stage so every
+   diagram (graph, tree, stack, hash…) inherits it */
+.cl-stage {
+  --accent: #58c4dd;
+  --accent-strong: #58c4dd;
+  --accent-subtle: rgba(88, 196, 221, 0.16);
+  --signal-ok: #83c167;
+  --signal-caution: #f4d345;
+  --signal-wrong: #fc6255;
+  --ease-out: cubic-bezier(0.65, 0, 0.35, 1); /* ease in AND out */
+}
+.cl-stage .gedge, .cl-stage .tedge { stroke: #3d5566; stroke-linecap: round; }
+.cl-stage .gnode circle, .cl-stage .tnode circle {
+  fill: #101820; stroke: #6a8797;
+  transition: fill 300ms var(--ease-out), stroke 300ms var(--ease-out), stroke-width 300ms var(--ease-out);
+}
+.cl-stage .tnode.hl circle { stroke: var(--accent); fill: var(--accent-subtle); }
+.cl-stage .tnode.seen circle { stroke: var(--signal-ok); fill: rgba(131, 193, 103, 0.18); }
+.cl-stage .gnode-label, .cl-stage .tnode-label, .cl-stage .gedge-label {
+  font-family: "Latin Modern Math", "Cambria Math", Georgia, serif;
+}
+
+.sd {
+  padding: var(--space-5);
+  background-color: #0d1117;
+  background-image: linear-gradient(rgba(88,196,221,.07) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(88,196,221,.07) 1px, transparent 1px);
+  background-size: 32px 32px;
+  overflow: hidden;
+}
+.sd-stage { position: relative; height: 240px; margin-bottom: 14px; border-bottom: 1.5px solid #8899a6; }
+.sd-col {
+  position: absolute; left: 0; bottom: 0; height: 100%; color: #58c4dd;
+  transition: transform var(--ms) var(--ease-out), color var(--ms) linear, opacity var(--ms) linear;
+}
+.sd-lift { position: absolute; inset: 0; }
+/* bars use the top 62% of the stage, leaving room for arcs and held values */
+.sd-bar, .sd-value { position: absolute; left: 12%; right: 12%; bottom: 0; height: 62%; }
+.sd-bar {
+  transform-origin: bottom;
+  background: color-mix(in srgb, currentColor 30%, transparent);
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  transition: transform var(--ms) var(--ease-out);
+}
+.sd-value { left: 0; right: 0; transition: transform var(--ms) var(--ease-out); pointer-events: none; }
+.sd-value span {
+  position: absolute; bottom: 100%; left: 0; right: 0; text-align: center;
+  font: italic 13px "Latin Modern Math", "Cambria Math", Georgia, serif; color: #ece6e2;
+}
+.sd-index { position: absolute; top: 100%; left: 0; right: 0; text-align: center; font: 10px var(--font-mono); color: var(--text-tertiary); }
+.sd-col.active { color: #f4d345; }
+.sd-col.pivot  { color: #fc6255; }
+.sd-col.done   { color: #83c167; }
+.sd-col.dim    { opacity: 0.3; }
+.sd-col.held   { color: #f4d345; opacity: 0.7; }
+@media (max-width: 640px) {
+  .sd { padding: var(--space-4) var(--space-2); }
+  .sd-stage { height: 190px; }
+  .sd-value span { font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) { .sd-col, .sd-bar, .sd-value { transition: none; } }
+
+/* the edge being relaxed carries a moving dash, source to neighbour */
+.cl-stage .gedge.relaxing { stroke-dasharray: 2 1.2; animation: edge-flow 700ms linear infinite; }
+@keyframes edge-flow { to { stroke-dashoffset: -3.2; } }
+@media (prefers-reduced-motion: reduce) { .cl-stage .gedge.relaxing { animation: none; } }

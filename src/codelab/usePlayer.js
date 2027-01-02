@@ -115,7 +115,7 @@ export function usePlayer({ framesRef, render, getSpeed }) {
   return { playing, stepIdx, setStepIdx, play, step, stepBack, stop, reset };
 }
 
-function stepsPerSecond(speed) {
+export function stepsPerSecond(speed) {
   // 1 -> ~0.8/s (slow-mo), 5 -> ~5/s, 10 -> ~30/s, 20 -> ~300/s.
   // Exponential so the top end races while the low end stays teachable.
   // Capped so React state updates stay coherent even at max speed.
