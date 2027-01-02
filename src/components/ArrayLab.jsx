@@ -7,6 +7,7 @@ import {
 } from '../codelab/algorithms.js';
 import SortDiagram from '../codelab/SortDiagram.jsx';
 import { usePlayer, stepsPerSecond } from '../codelab/usePlayer.js';
+import { traceLine } from '../codelab/trace.js';
 import Transport from '../codelab/Transport.jsx';
 import AlgorithmGuide from './AlgorithmGuide.jsx';
 import JavaTracePanel from './JavaTracePanel.jsx';
@@ -410,7 +411,7 @@ export default function ArrayLab({ mode }) {
 
       <div className="lab-controls card">
         <label className="lab-control">
-          <span className="lab-label">Items: {size}</span>
+          <span className="lab-label">Items: {data.length}</span>
           <input
             type="range" min={5} max={120} value={size}
             onChange={(e) => setSize(Number(e.target.value))}
@@ -476,10 +477,10 @@ export default function ArrayLab({ mode }) {
 
       {/* step-synced Java trace for the annotated algorithms */}
       <JavaTracePanel
-        code={TRACE_SOURCES[algoId]}
+        code={TRACE_SOURCES[algoId] || GUIDES[algoId].code}
         caption={`${algoId}-trace.java`}
-        frame={frame}
-        visible={mode === 'sort' ? algoId === 'bubble' : true}
+        frame={frame && (TRACE_SOURCES[algoId] ? frame
+          : { ...frame, javaLine: traceLine(algoId, GUIDES[algoId].code, frame.note) })}
       />
 
       <div className="viz-status">
