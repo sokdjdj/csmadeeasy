@@ -9,13 +9,19 @@ import './CodeLabPage.css';
 const MODULES = [
   { id: 'sorting', name: 'Sorting', icon: '⇅', blurb: 'Bubble, insertion, selection, shell, merge, quick and heap sort — step through every comparison.' },
   { id: 'searching', name: 'Searching', icon: '◎', blurb: 'Linear vs binary search: watch the search range halve in real time.' },
-  { id: 'dijkstra', name: 'Graphs — Dijkstra & A*', icon: '◇', blurb: 'Shortest path on three maps — cities, roads, and a 30-node network. Edit the map yourself.' },
+  { id: 'dijkstra', name: 'Graph search', icon: '◇', blurb: 'Dijkstra, A*, BFS and DFS on three editable maps.' },
   { id: 'stack', name: 'Stack', icon: '▤', blurb: 'push and pop — last in, first out. Build your own operation sequence.' },
   { id: 'queue', name: 'Queue', icon: '⇉', blurb: 'offer and poll — first in, first out. Compare with the stack side by side.' },
   { id: 'tree', name: 'Trees & Traversal', icon: '⑃', blurb: 'Build a binary search tree, then walk it in pre-, in- and post-order.' },
   { id: 'recursion', name: 'Recursion', icon: '↺', blurb: 'Watch the call stack grow to the base case and unwind — factorial(n).' },
   { id: 'hash', name: 'Hash Table', icon: '#', blurb: 'Keys hash straight to buckets — watch collisions chain. The structure behind every database and cache.' },
   { id: 'lru', name: 'LRU Cache', icon: '⟳', blurb: 'A fixed-capacity cache that keeps the recently used and evicts the stale — the pattern inside every real system.' },
+];
+
+const GROUPS = [
+  ['Sorting and searching', ['sorting', 'searching']],
+  ['Graphs and trees', ['dijkstra', 'tree']],
+  ['Data structures and recursion', ['stack', 'queue', 'hash', 'lru', 'recursion']],
 ];
 
 export default function CodeLabPage() {
@@ -32,8 +38,11 @@ export default function CodeLabPage() {
         </p>
       </header>
 
-      <nav className="cl-module-grid" aria-label="Visualization modules">
-        {MODULES.map((m) => (
+      {GROUPS.map(([title, ids]) => (
+        <nav key={title} aria-label={title}>
+          <h3 className="cl-group">{title}</h3>
+          <div className="cl-module-grid">
+        {MODULES.filter((m) => ids.includes(m.id)).map((m) => (
           <button
             key={m.id}
             className={`cl-module${moduleId === m.id ? ' active' : ''}`}
@@ -46,7 +55,9 @@ export default function CodeLabPage() {
             {moduleId === m.id && <span className="sr-only"> (selected)</span>}
           </button>
         ))}
-      </nav>
+          </div>
+        </nav>
+      ))}
 
       <div className="cl-stage">
         {moduleId === 'sorting' && <ArrayLab mode="sort" />}

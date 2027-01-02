@@ -684,3 +684,44 @@ export function* lruFrames(ops, capacity) {
   }
   yield snap('Done. Front = most recently used, back = next to be evicted.', null);
 }
+
+// ---------- BFS / DFS (weights ignored; dist = number of roads) ----------
+function* traverse(graph, source, target, useStack) {
+  const prev = {}, dist = { [source]: 0 }, visited = new Set();
+  const list = [source];
+  const label = useStack ? 'stack' : 'queue';
+  const snap = (note, currentEdge = null) => ({
+    dist: { ...dist }, prev: { ...prev }, visited: [...visited],
+    frontier: list.filter((n) => !visited.has(n)), currentEdge, relaxing: false,
+    note: `${note}  ·  ${label}: [${list.join(', ')}]`,
+  });
+  yield snap(`Start at ${source}`);
+  while (list.length) {
+    const node = useStack ? list.pop() : list.shift();
+    if (visited.has(node)) continue;
+    visited.add(node);
+    yield { ...snap(`Visit ${node}`), settledLog: [{ city: node, detail: `visited after ${dist[node]} road(s)` }] };
+    if (node === target) {
+      const path = [];
+      for (let c = node; c != null; c = prev[c]) path.unshift(c);
+      yield { ...snap(`Found ${target}: ${path.join(' → ')}`), path };
+      return;
+    }
+    const next = graph.edges
+      .filter((e) => e.from === node || e.to === node)
+      .map((e) => (e.from === node ? e.to : e.from))
+      .filter((n) => !visited.has(n));
+    if (useStack) next.reverse(); // so the first road is explored first
+    for (const n of next) {
+      // BFS keeps the first discovery; DFS lets the latest one win
+      if (!useStack && n in dist) continue;
+      dist[n] = dist[node] + 1;
+      prev[n] = node;
+      list.push(n);
+      yield snap(`Discover ${n} from ${node}`, { from: node, to: n });
+    }
+  }
+  yield snap(`${target} is unreachable`);
+}
+export const bfsFrames = (g, s, t) => traverse(g, s, t, false);
+export const dfsFrames = (g, s, t) => traverse(g, s, t, true);
