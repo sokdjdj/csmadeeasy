@@ -27,3 +27,23 @@ test('Dijkstra and A* agree on cost; BFS and DFS reach the target', () => {
     for (const gen of [A.bfsFrames, A.dfsFrames]) assert.equal(end(gen).path.at(-1), 7);
   }
 });
+
+test('BST and heap operations keep their invariants', async () => {
+  const { bstOp, heapOp } = await import('../src/codelab/treeOps.js');
+  const apply = (gen) => { let r = gen.next(); while (!r.done) r = gen.next(); return r.value; };
+  const inorder = (n) => (n ? [...inorder(n.left), n.v, ...inorder(n.right)] : []);
+  let tree = null, heap = [];
+  const set = new Set(), bag = [];
+  for (let t = 0; t < 2000; t++) {
+    const v = 1 + rand(40);
+    const op = rand(2) ? 'insert' : 'delete';
+    tree = apply(bstOp(tree, op, v));
+    set[op === 'insert' ? 'add' : 'delete'](v);
+    assert.deepEqual(inorder(tree), [...set].sort((a, b) => a - b));
+    heap = apply(heapOp(heap, op, v));
+    if (op === 'insert') bag.push(v);
+    else if (bag.length) bag.splice(bag.indexOf(Math.max(...bag)), 1);
+    assert.equal(heap.length, bag.length);
+    assert.ok(heap.every((x, i) => !i || heap[(i - 1) >> 1] >= x));
+  }
+});

@@ -4,6 +4,7 @@ import GraphLab from '../components/GraphLab.jsx';
 import StructuresLab from '../components/StructuresLab.jsx';
 import TreesLab from '../components/TreesLab.jsx';
 import ExtrasLab from '../components/ExtrasLab.jsx';
+import TreeOpsLab from '../codelab/TreeOpsLab.jsx';
 import './CodeLabPage.css';
 
 const MODULES = [
@@ -13,6 +14,7 @@ const MODULES = [
   { id: 'stack', name: 'Stack', icon: '▤', blurb: 'push and pop — last in, first out. Build your own operation sequence.' },
   { id: 'queue', name: 'Queue', icon: '⇉', blurb: 'offer and poll — first in, first out. Compare with the stack side by side.' },
   { id: 'tree', name: 'Trees & Traversal', icon: '⑃', blurb: 'Build a binary search tree, then walk it in pre-, in- and post-order.' },
+  { id: 'treeops', name: 'BST and heap', icon: '△', blurb: 'Insert, search and delete.' },
   { id: 'recursion', name: 'Recursion', icon: '↺', blurb: 'Watch the call stack grow to the base case and unwind — factorial(n).' },
   { id: 'hash', name: 'Hash Table', icon: '#', blurb: 'Keys hash straight to buckets — watch collisions chain. The structure behind every database and cache.' },
   { id: 'lru', name: 'LRU Cache', icon: '⟳', blurb: 'A fixed-capacity cache that keeps the recently used and evicts the stale — the pattern inside every real system.' },
@@ -20,7 +22,7 @@ const MODULES = [
 
 const GROUPS = [
   ['Sorting and searching', ['sorting', 'searching']],
-  ['Graphs and trees', ['dijkstra', 'tree']],
+  ['Graphs and trees', ['dijkstra', 'tree', 'treeops']],
   ['Data structures and recursion', ['stack', 'queue', 'hash', 'lru', 'recursion']],
 ];
 
@@ -66,6 +68,7 @@ export default function CodeLabPage() {
         {moduleId === 'stack' && <StructuresLab mode="stack" />}
         {moduleId === 'queue' && <StructuresLab mode="queue" />}
         {moduleId === 'tree' && <TreesLab mode="tree" />}
+        {moduleId === 'treeops' && <TreeOpsLab />}
         {moduleId === 'recursion' && <TreesLab mode="recursion" />}
         {moduleId === 'hash' && <ExtrasLab mode="hash" />}
         {moduleId === 'lru' && <ExtrasLab mode="lru" />}
