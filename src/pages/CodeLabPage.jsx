@@ -5,6 +5,7 @@ import StructuresLab from '../components/StructuresLab.jsx';
 import TreesLab from '../components/TreesLab.jsx';
 import ExtrasLab from '../components/ExtrasLab.jsx';
 import TreeOpsLab from '../codelab/TreeOpsLab.jsx';
+import MoreLab from '../codelab/MoreLab.jsx';
 import './CodeLabPage.css';
 
 const MODULES = [
@@ -15,6 +16,7 @@ const MODULES = [
   { id: 'queue', name: 'Queue', icon: '⇉', blurb: 'offer and poll — first in, first out. Compare with the stack side by side.' },
   { id: 'tree', name: 'Trees & Traversal', icon: '⑃', blurb: 'Build a binary search tree, then walk it in pre-, in- and post-order.' },
   { id: 'treeops', name: 'BST and heap', icon: '△', blurb: 'Insert, search and delete.' },
+  { id: 'more', name: 'Applications', icon: '✦', blurb: 'Postfix, brackets, Fibonacci and growth.' },
   { id: 'recursion', name: 'Recursion', icon: '↺', blurb: 'Watch the call stack grow to the base case and unwind — factorial(n).' },
   { id: 'hash', name: 'Hash Table', icon: '#', blurb: 'Keys hash straight to buckets — watch collisions chain. The structure behind every database and cache.' },
   { id: 'lru', name: 'LRU Cache', icon: '⟳', blurb: 'A fixed-capacity cache that keeps the recently used and evicts the stale — the pattern inside every real system.' },
@@ -23,11 +25,19 @@ const MODULES = [
 const GROUPS = [
   ['Sorting and searching', ['sorting', 'searching']],
   ['Graphs and trees', ['dijkstra', 'tree', 'treeops']],
-  ['Data structures and recursion', ['stack', 'queue', 'hash', 'lru', 'recursion']],
+  ['Data structures and recursion', ['stack', 'queue', 'hash', 'lru', 'recursion', 'more']],
 ];
 
 export default function CodeLabPage() {
-  const [moduleId, setModuleId] = useState('sorting');
+  // the open module lives in the link: #/codelab?lab=stack
+  const [moduleId, setId] = useState(() => {
+    const lab = new URLSearchParams(window.location.hash.split('?')[1]).get('lab');
+    return MODULES.some((m) => m.id === lab) ? lab : 'sorting';
+  });
+  const setModuleId = (id) => {
+    window.history.replaceState(null, '', `#/codelab?lab=${id}`);
+    setId(id);
+  };
 
   return (
     <div className="codelab-page">
@@ -69,6 +79,7 @@ export default function CodeLabPage() {
         {moduleId === 'queue' && <StructuresLab mode="queue" />}
         {moduleId === 'tree' && <TreesLab mode="tree" />}
         {moduleId === 'treeops' && <TreeOpsLab />}
+        {moduleId === 'more' && <MoreLab />}
         {moduleId === 'recursion' && <TreesLab mode="recursion" />}
         {moduleId === 'hash' && <ExtrasLab mode="hash" />}
         {moduleId === 'lru' && <ExtrasLab mode="lru" />}
